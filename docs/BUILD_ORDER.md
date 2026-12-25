@@ -156,6 +156,14 @@ Acceptance:
 - [ ] The difference between the named steward and the proposed controller is stated as a point to settle before adoption.
 - [ ] The language check, lint, the processor-list test and the Python suite pass; independent review has no open finding.
 
+**WP-STEWARD-1 — Name Viridis North LLC as steward and controller.** Branch `wp-steward-1-viridis-north`. Follows WP-COLLECT-5B. On 25 December 2026 Justin confirmed that Viridis North LLC, his Montana company, is the company GSIP users contract with. Text only: governance, specification, trademarks, licence notices, the site's stewardship lines and the draft legal pack name one company. No data, licence grant, governing law, terms version or activation flag changes. Dated and archived documents and author affiliations keep the earlier name.
+
+Acceptance:
+
+- [ ] Outside archived documents, dated work packages and author affiliations, no file names Viridis LLC.
+- [ ] Every legal notice still says it is a draft and not in force.
+- [ ] The pull request stays open for at least 14 days, as GOVERNANCE.md requires for a change to that document.
+
 **WP-COLLECT-6 — Standard capture procedure, field kit and acquisition record (SPEC §18).** Branch `wp-collect-6-capture-standard`. Justin asked on 23 November 2026 for outside feedback on capture consistency to become a standard procedure and field kit, in one draft pull request. Adds [capture-protocol.md](capture-protocol.md), [field-kit.md](field-kit.md) and [validation-plan.md](validation-plan.md); the `gsip-capture-acquisition-v1` block in `packages/schema/src/captureAcquisition.ts` and `pipeline/capture_acquisition.py` with a shared fictional corpus; `gsip-library-v2` with one optional member in `pipeline/library.py`; the card gate in `pipeline/phone_optics.py`; an optional checklist and a stub card detector in the capture app; `acquisition` as a forbidden public key in `pipeline/export.py`; and `scripts/list_photo_galleries.py`, which reads album and licence metadata only. `pipeline/qa.py`, `card/design.py` and `card/validate.py` stay byte-identical. No migration, no new dependency, no change to the public protocol text, the hosted worker, the release format or any activation flag. The specification text arrives with the source at the owner's direction, which departs from the usual specification-first order.
 
 Acceptance:
@@ -353,7 +361,7 @@ activation flag.
 Acceptance criteria:
 
 - [ ] Every prerendered page's footer carries exactly those three links under "From the
-      steward" and the sentence "GSIP is stewarded by Viridis LLC."
+      steward" and the sentence "GSIP is stewarded by Viridis North LLC."
 - [ ] No GSIP page states a price or links directly to a checkout, pricing or access-request
       page. The three links are plain https addresses with no query string; the site requests
       none of them, and no tracker or analytics is added. The steward's page is a company page

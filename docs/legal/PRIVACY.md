@@ -5,10 +5,8 @@
 
 ## Who is responsible
 
-**Viridis LLC** stewards GSIP. Proposed for the invited pilot: the product owner's Montana company,
-referred to here by the working name "Viridis North" (its registered name is to be confirmed before
-adoption), is the controller of the personal data described here and is "we" in this notice.
-How the steward and this company relate is to be settled before adoption; see the [legal README](README.md). Privacy contact: **[owner input: privacy and legal contact mailbox, and postal address]**. The invited pilot is offered only to adults who live in the United
+**Viridis North LLC**, a Montana company, stewards GSIP. It is the controller of the personal data
+described here and is "we" in this notice. Privacy contact: <justin@viridisconservation.com>. Postal address: **[owner input]**. The invited pilot is offered only to adults who live in the United
 States, so no representative in the European Union or the United Kingdom is appointed. That must
 be decided again before GSIP is offered to people there.
 

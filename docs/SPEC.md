@@ -18,7 +18,7 @@
 
 **Status:** the v5–v10 library/photo foundation, LIB-1 through LIB-4C and WP-6fA/B/C source are merged, including the owner-authorized ordered #51–#56 merges after independent review and green exact-head CI. The LIB-5A pure contract is merged in [#58](https://github.com/global-soil-intelligence/gsip/pull/58), the v10 clarification in [#60](https://github.com/global-soil-intelligence/gsip/pull/60), and the LIB-5B synthetic local ledger/rights simulator in [#64](https://github.com/global-soil-intelligence/gsip/pull/64). Runtime photo code is built and reviewed; model calibration and production deployment remain separate gates. No code or specification merge authorizes production migration, deployment, publication, worker dispatch, peer enrollment or capture opening.
 **Scope:** the open soil spectral library is primary; smartphones are the accessible capture and sample-linking tool. Maps and models are downstream products. Earlier spectroscopy documents are references, not implemented protocols or evidence of measurement accuracy.
-**Owner:** Justin Hart, Viridis LLC (steward; see `GOVERNANCE.md`)
+**Owner:** Justin Hart, Viridis North LLC (steward; see `GOVERNANCE.md`)
 **Hosting:** GitHub (org monorepo) · Supabase (canonical instance) · Hugging Face (open dataset and models)
 
 ---
@@ -31,7 +31,7 @@ The library is the primary research asset. The map is its geographic view, and A
 
 **Library chain:** smartphone observation → private sample identity and metadata → camera optical record and/or instrument spectrum → paired laboratory evidence → rights-eligible training data → evaluated open models → privacy-preserving map.
 
-People, schools, labs and developers can contribute to and build on the open code under a human of record. Viridis LLC stewards the canonical service under B1–B8. Independent local library nodes can organize private sample records; synchronization with the canonical service requires the separately scheduled authorization and rights protocol. A local import never confers canonical acceptance, QA clearance, consent verification or publication eligibility.
+People, schools, labs and developers can contribute to and build on the open code under a human of record. Viridis North LLC stewards the canonical service under B1–B8. Independent local library nodes can organize private sample records; synchronization with the canonical service requires the separately scheduled authorization and rights protocol. A local import never confers canonical acceptance, QA clearance, consent verification or publication eligibility.
 
 ## 2. Invariants
 
@@ -269,7 +269,7 @@ Agents join in order of risk. Each role sees no more than it needs, and an assis
 ## 10. Governance & community
 
 - GitHub org `global-soil-intelligence`, monorepo `gsip`, public roadmap, discussions on.
-- Steward: Viridis LLC, bound by the business guardrails B1–B8 and the conflict rules in `GOVERNANCE.md`. Names and marks are covered by `TRADEMARKS.md`; the licenses cover code and data, not the marks.
+- Steward: Viridis North LLC, bound by the business guardrails B1–B8 and the conflict rules in `GOVERNANCE.md`. Names and marks are covered by `TRADEMARKS.md`; the licenses cover code and data, not the marks.
 - DCO sign-off on human commits. Agent-authored changes carry a co-author trailer and are adopted, reviewed and signed off by a human of record; an agent never certifies the DCO.
 - `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `GOVERNANCE.md` (product owner during bootstrap → advisory council → steering group as the community grows).
 - Data partnerships: university soil labs, extension programs, master-gardener networks, schools and NGOs supply gold labels and campaigns. Partner labs get bulk CSV ingestion for `gold_labels`.

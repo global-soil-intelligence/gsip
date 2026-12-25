@@ -6,11 +6,8 @@
 ## 1. Who we are
 
 The Global Soil Intelligence Project (GSIP) is an open citizen-science project stewarded by
-**Viridis LLC**. Proposed for the invited pilot: these terms are between you and the product owner's
-Montana company, referred to here by the working name "Viridis North" ("we"; its registered name is
-to be confirmed before adoption). Where these terms say "we" about running GSIP as a whole, that
-includes Viridis LLC as steward. How the steward and this company relate is to be settled before adoption; see the [legal README](README.md).
-Contact: **[owner input: privacy and legal contact mailbox, and postal address]**.
+**Viridis North LLC**, a Montana company. These terms are between you and Viridis North LLC ("we").
+Contact: <justin@viridisconservation.com>. Postal address: **[owner input]**.
 
 ## 2. What GSIP is, and is not
 

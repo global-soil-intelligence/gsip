@@ -81,9 +81,9 @@ describe('prerendered pages (WP-AGENT-1)', () => {
         expect(link.getAttribute('rel')).toBe('noreferrer')
         expect(link.hasAttribute('target')).toBe(false)
       }
-      expect(STEWARDSHIP_LINE).toBe('GSIP is stewarded by Viridis LLC.')
+      expect(STEWARDSHIP_LINE).toBe('GSIP is stewarded by Viridis North LLC.')
       expect(footer?.querySelector('.footer-legal')?.textContent).toContain(
-        'GSIP is stewarded by Viridis LLC.',
+        'GSIP is stewarded by Viridis North LLC.',
       )
 
       // No GSIP page states a price or links straight to a checkout, pricing or
