@@ -55,7 +55,8 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
   simulated colour explained about 39 % of the variation in organic carbon on a log scale
   (28 to 30 % in plain percent) in soil with at most 12 % carbon, and about a tenth or less for clay
   and pH. No photograph was used, and field photos will usually do worse.
-  See the [colour benchmark](docs/COLOUR_BENCHMARK.md) and the
+  See the [colour benchmark](docs/COLOUR_BENCHMARK.md), the
+  [side-by-side phone photo test](docs/SIDE_BY_SIDE_BENCHMARK.md) and the
   [open projects GSIP can build on](docs/UPSTREAM_PROJECTS.md).
 - **Reference cards.** Photo checks find either card, hide it from the soil checks and, when
   exactly one card can be read, fit a per-photo colour normalisation
