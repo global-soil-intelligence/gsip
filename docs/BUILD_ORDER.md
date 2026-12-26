@@ -701,6 +701,22 @@ Branch: `wp-lib-5b-private-exchange-ledger`. Depends on merged LIB-5A and indepe
 - [ ] Retired declaration bytes and derived scientific/context files are erased; private integrity digests are separate from minimal refusal identities and supply no anonymity or remote-erasure claim. Real digest/lineage retention remains a LIB-5C owner/legal/privacy hold.
 - [ ] Existing LIB-1/2/3 and hosted/phone tests remain intact; no real-source authorization, dependency, public release, physical verification, training, worker dispatch or production change.
 
+**WP-LIB-6A: Colour benchmark on open laboratory spectra**
+Scope: a reproducible offline benchmark of how well soil colour, simulated from openly licensed laboratory
+spectra, predicts laboratory values, plus a reviewed list of open projects to build on. It serves WP-LIB-6's
+evaluation goal without field data. It is not an estimator and approves none (SPEC §17.1 K1). It changes no
+contributor data, schema, service, dependency, licence, capture authority or activation flag, and copies no
+third-party data into the repository.
+
+Acceptance criteria:
+
+- [ ] Colours are described as simulated and never as photographs; the report says it is not an estimator.
+- [ ] Only rows whose sample and scan are both CC-BY are admitted; refused rows are counted.
+- [ ] Samples from one place never appear on both sides of a split.
+- [ ] The report holds aggregate scores with a baseline and interval coverage, and no location, sample
+      identity, prediction or model. Scores for mineral soil are reported apart from organic soil.
+- [ ] Tests use invented spectra only; lint, types, the Python suite and independent review pass.
+
 **WP-LIB-5C: Scoped peer authority and transport — owner-policy hold**
 
 Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source/physical-reference verification in LIB-6 where claimed, approved legal/private-sharing purpose, peer admission, exact credential/cleanup lifecycle and the SPEC §16.13 choices. Its architecture detail and real-source implementation require a subsequent reviewed amendment after those choices; do not fill the gaps with an invented token or trust scheme.
