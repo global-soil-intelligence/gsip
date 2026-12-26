@@ -28,10 +28,10 @@ def test_the_edge_functions_and_the_schema_package_pin_the_same_zod() -> None:
 
 
 def test_apps_share_one_vite_pin() -> None:
-    pins = {
-        app: json.loads((ROOT / "apps" / app / "package.json").read_text())["devDependencies"]["vite"]
-        for app in ("capture-pwa", "map-web", "site-web")
-    }
+    pins = {}
+    for app in ("capture-pwa", "map-web", "site-web"):
+        package = json.loads((ROOT / "apps" / app / "package.json").read_text())
+        pins[app] = package["devDependencies"]["vite"]
     assert len(set(pins.values())) == 1, pins
 
 
