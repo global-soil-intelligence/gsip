@@ -154,7 +154,13 @@ test('the map page explains itself without WebGL2', async ({ page }) => {
 
 for (const [width, height] of [
   [390, 844],
+  [390, 664],
+  [375, 667],
+  [360, 640],
   [1024, 768],
+  [1024, 600],
+  [1280, 720],
+  [1366, 640],
   [1280, 800],
 ]) {
   test(`the map panels do not overlap at ${width}x${height}`, async ({
