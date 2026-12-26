@@ -13,6 +13,7 @@ import {
   priorTilesBase,
   type PriorLayer,
   type PriorLayerId,
+  wmsLegendNote,
   wmsLegendUrl,
 } from './mapData'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -21,6 +22,7 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 maplibregl.setWorkerUrl(mapWorkerUrl)
 
 let protocolRegistered = false
+const captureLive = import.meta.env.VITE_CAPTURE_LIVE === 'true'
 
 export function Legend({ layer }: { layer: PriorLayer }) {
   const [legendFailed, setLegendFailed] = useState(false)
@@ -33,11 +35,23 @@ export function Legend({ layer }: { layer: PriorLayer }) {
         {legendFailed ? (
           <span>Colours follow ISRIC&rsquo;s SoilGrids map service.</span>
         ) : (
-          <img
-            alt={`ISRIC legend for ${layer.label} (${layer.unit})`}
-            onError={() => setLegendFailed(true)}
-            src={wmsLegendUrl(layer)}
-          />
+          // ISRIC's key is a tall image, so it stays folded until asked for.
+          <details>
+            <summary>Show colour key</summary>
+            <p>{wmsLegendNote(layer)}</p>
+            <div
+              aria-label={`${layer.label} colour key, scrollable`}
+              className="legend-scroll"
+              role="region"
+              tabIndex={0}
+            >
+              <img
+                alt={`ISRIC legend for ${layer.label}`}
+                onError={() => setLegendFailed(true)}
+                src={wmsLegendUrl(layer)}
+              />
+            </div>
+          </details>
         )}
       </div>
     )
@@ -67,29 +81,38 @@ export function App() {
   const mapRef = useRef<MapLibreMap | null>(null)
   const [activeLayer, setActiveLayer] = useState<PriorLayerId>('soc')
   const [mapStatus, setMapStatus] = useState('Loading public soil layers…')
+  const [mapFailed, setMapFailed] = useState(false)
 
   useEffect(() => {
     if (!container.current) return
-    registerPmtiles()
-    const map = new maplibregl.Map({
-      attributionControl: false,
-      center: [8, 12],
-      container: container.current,
-      maxZoom: 12,
-      minZoom: 1,
-      style: {
-        layers: [
-          {
-            id: 'background',
-            paint: { 'background-color': '#132822' },
-            type: 'background',
-          },
-        ],
-        sources: {},
-        version: 8,
-      },
-      zoom: 1.7,
-    })
+    let map: MapLibreMap
+    try {
+      registerPmtiles()
+      map = new maplibregl.Map({
+        attributionControl: false,
+        center: [8, 12],
+        container: container.current,
+        maxZoom: 12,
+        minZoom: 1,
+        style: {
+          layers: [
+            {
+              id: 'background',
+              paint: { 'background-color': '#132822' },
+              type: 'background',
+            },
+          ],
+          sources: {},
+          version: 8,
+        },
+        zoom: 1.7,
+      })
+    } catch (error) {
+      // MapLibre throws when WebGL2 is missing. Uncaught here, that would unmount the page.
+      console.warn('The map could not start', error)
+      setMapFailed(true)
+      return
+    }
     mapRef.current = map
     map.addControl(
       new maplibregl.NavigationControl({ showCompass: false }),
@@ -230,41 +253,66 @@ export function App() {
           <span className="brand-mark">G</span>
           <span>Global Soil Intelligence</span>
         </a>
-        <a className="contribute" href="../capture/">
-          Contribute an observation
+        <a
+          className="contribute"
+          href={captureLive ? '../capture/' : '../about/#launch-status'}
+        >
+          {captureLive ? 'Contribute an observation' : 'Public capture closed'}
         </a>
       </header>
 
-      <section className="map-intro" aria-labelledby="map-title">
-        <p className="eyebrow">Open soil context</p>
-        <h1 id="map-title">Read the ground globally.</h1>
-        <p>
-          Explore SoilGrids priors alongside privacy-preserving community
-          coverage. Zooming past level 8 overzooms the same native soil tiles—no
-          false precision is introduced.
-        </p>
-      </section>
+      <div className="map-side">
+        <section className="map-intro" aria-labelledby="map-title">
+          <p className="eyebrow">Open soil context</p>
+          <h1 id="map-title">Read the ground globally.</h1>
+          <p>
+            Explore SoilGrids priors alongside privacy-preserving community
+            coverage. Zooming past level 8 overzooms the same native soil
+            tiles—no false precision is introduced.
+          </p>
+        </section>
 
-      <section className="layer-panel" aria-label="Map layers">
-        <p className="panel-label">Soil property</p>
-        <div className="layer-buttons">
-          {PRIOR_LAYERS.map((layer) => (
-            <button
-              aria-pressed={activeLayer === layer.id}
-              key={layer.id}
-              onClick={() => chooseLayer(layer.id)}
-              type="button"
-            >
-              <span>{layer.label}</span>
-              <small>{layer.unit}</small>
-            </button>
-          ))}
-        </div>
-        <Legend key={selected.id} layer={selected} />
-        <p className="map-status" aria-live="polite">
-          {mapStatus}
-        </p>
-      </section>
+        {mapFailed ? (
+          <section
+            className="layer-panel map-unavailable"
+            aria-labelledby="map-unavailable-title"
+            role="alert"
+          >
+            <h2 id="map-unavailable-title">The map can’t be drawn here.</h2>
+            <p>
+              It needs WebGL2 graphics, which most likely this browser or device
+              has turned off or doesn’t support. Try an up-to-date browser, or
+              turn on hardware acceleration.
+            </p>
+            <p>
+              <a href="../methods/">How the soil layers are used</a>
+              <a href="../data/">Open data plan</a>
+              <a href="https://soilgrids.org/">SoilGrids at ISRIC</a>
+            </p>
+          </section>
+        ) : (
+          <section className="layer-panel" aria-label="Map layers">
+            <p className="panel-label">Soil property</p>
+            <div className="layer-buttons">
+              {PRIOR_LAYERS.map((layer) => (
+                <button
+                  aria-pressed={activeLayer === layer.id}
+                  key={layer.id}
+                  onClick={() => chooseLayer(layer.id)}
+                  type="button"
+                >
+                  <span>{layer.label}</span>
+                  <small>{layer.unit}</small>
+                </button>
+              ))}
+            </div>
+            <Legend key={selected.id} layer={selected} />
+            <p className="map-status" aria-live="polite">
+              {mapStatus}
+            </p>
+          </section>
+        )}
+      </div>
     </main>
   )
 }
