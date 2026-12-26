@@ -28,7 +28,7 @@ function structuredData(html: string) {
 describe('prerendered pages (WP-AGENT-1)', () => {
   it('prerenders every page the build emits', () => {
     expect([...PAGES].sort()).toEqual(
-      ['about', 'card', 'data', 'home', 'methods'].sort(),
+      ['about', 'card', 'compare', 'data', 'home', 'methods'].sort(),
     )
   })
 

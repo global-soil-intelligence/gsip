@@ -8,7 +8,7 @@ afterEach(() => {
 })
 
 describe('public website', () => {
-  it.each<PageId>(['home', 'card', 'methods', 'data', 'about'])(
+  it.each<PageId>(['home', 'card', 'compare', 'methods', 'data', 'about'])(
     'renders exactly one primary heading on %s',
     (page) => {
       const { container } = render(<App page={page} />)

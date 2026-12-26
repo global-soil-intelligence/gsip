@@ -42,7 +42,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm exec playwright test --project=desktop-chrome
       - name: Invited pilot and framing guide on phone browser engines
-        run: pnpm exec playwright test tests/e2e/invited-pilot.spec.ts tests/e2e/browser-camera.spec.ts --project=mobile-chrome --project=mobile-safari
+        run: pnpm exec playwright test tests/e2e/invited-pilot.spec.ts tests/e2e/browser-camera.spec.ts tests/e2e/compare.spec.ts --project=mobile-chrome --project=mobile-safari
       - run: uv run ruff check .
       - run: uv run mypy
       - run: uv run pytest
