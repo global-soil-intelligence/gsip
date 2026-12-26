@@ -260,6 +260,12 @@ h1 {
     display: none;
   }
 
+  /* The layer panel fills the bottom, so the zoom buttons and source credit sit above it. */
+  .maplibregl-ctrl-bottom-right {
+    top: 14rem;
+    bottom: auto;
+  }
+
   .layer-panel {
     right: 1rem;
     left: 1rem;

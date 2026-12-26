@@ -180,6 +180,9 @@ for (const [width, height] of [
     await page.getByText('Show colour key').click()
     await expect(page.locator('.legend-scroll')).toBeVisible()
     expect(await gap()).toBeGreaterThanOrEqual(0)
+    // Playwright refuses a click that another element would receive.
+    await page.getByRole('button', { name: 'Zoom in' }).click({ trial: true })
+    await page.getByRole('button', { name: 'Zoom out' }).click({ trial: true })
   })
 }
 
