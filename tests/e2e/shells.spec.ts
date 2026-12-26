@@ -59,7 +59,7 @@ test('public hub explains the project and connects its core paths', async ({
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Build the world’s open soil spectral library.',
+      name: 'Connect phone photos to measured soil.',
     }),
   ).toBeVisible()
   await expect(

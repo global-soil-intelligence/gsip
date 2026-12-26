@@ -148,7 +148,7 @@ describe('prerendered pages (WP-AGENT-1)', () => {
       'Public capture and library uploads remain closed',
     )
     expect(container.querySelector('h1')?.textContent).toBe(
-      'Build the world’s open soil spectral library.',
+      'Connect phone photos to measured soil.',
     )
   })
 

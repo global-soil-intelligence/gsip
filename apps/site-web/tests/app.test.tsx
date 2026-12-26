@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { App, type PageId } from '../src/App'
+import { App, OPEN_SOIL_SPECTRAL_LIBRARY, type PageId } from '../src/App'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -22,7 +22,7 @@ describe('public website', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: 'Build the world’s open soil spectral library.',
+        name: 'Connect phone photos to measured soil.',
       }),
     ).toBeTruthy()
     expect(
@@ -96,6 +96,20 @@ describe('public website', () => {
     expect(
       screen.getByText(/Biological relationships require actual assays/),
     ).toBeTruthy()
+  })
+
+  it('names the existing Open Soil Spectral Library without claiming a link to it', () => {
+    render(<App page="home" />)
+    const link = screen.getByRole('link', {
+      name: 'Open Soil Spectral Library',
+    })
+    expect(link.getAttribute('href')).toBe(OPEN_SOIL_SPECTRAL_LIBRARY)
+    const text = link.closest('p')?.textContent ?? ''
+    expect(text).toContain('separate, independent project')
+    expect(text).toContain('A phone photo is not a spectrum.')
+    expect(document.body.textContent).not.toMatch(
+      /world’s open soil spectral library|partner(ed|ship)? with/i,
+    )
   })
 
   it('keeps photo and spectral publication gates visible', () => {

@@ -397,6 +397,21 @@ Acceptance criteria:
 - [ ] Regression tests fail on the old page; lint, the language check, types, unit tests, the build, the
       map budget, browser tests and independent review pass. Capture and library uploads stay closed.
 
+**WP-SITE-1L: Say what GSIP adds**
+Scope: the home page promised to "build the world's open soil spectral library", which describes the
+existing Open Soil Spectral Library. The headline, introduction, home metadata, footer line, `llms.txt`
+summary and README now say what GSIP adds, linking phone photos to measured evidence, and name that
+library. This is a copy package. SPEC §16's library scope is unchanged, and so are data, services,
+licences, dependencies, capture authority and activation flags. The social preview image is unchanged.
+
+Acceptance criteria:
+
+- [ ] The home page names and links the Open Soil Spectral Library, says GSIP is independent of it and
+      claims no partnership or endorsement.
+- [ ] Photos are never called spectra; the in-development and closed statements stay.
+- [ ] A regression test fails on the old copy; lint, the language check, types, unit tests, prerendering,
+      the build, the site budget, browser tests and independent review pass.
+
 **WP-AGENT-1: Agent-readable GSIP**
 Scope:
 
