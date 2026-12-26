@@ -15,7 +15,7 @@ export const RELATED_PROJECTS = [
     href: 'https://viridisconservation.com/ecosystem',
   },
 ] as const
-// WP-SITE-1L: an existing, unrelated open project. Naming it claims no partnership.
+// WP-SITE-1L: an existing, separate open project. Naming it claims no partnership.
 export const OPEN_SOIL_SPECTRAL_LIBRARY =
   'https://soilspectroscopy.github.io/ossl-manual/'
 export const STEWARDSHIP_LINE = 'GSIP is stewarded by Viridis LLC.'
