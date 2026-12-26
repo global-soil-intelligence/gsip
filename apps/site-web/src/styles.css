@@ -240,6 +240,11 @@ p {
   font-size: 0.88rem;
 }
 
+/* A note above the buttons needs its own room below it. */
+.hero-stage:has(+ .button-row) {
+  margin-bottom: 26px;
+}
+
 .button-row {
   display: flex;
   flex-wrap: wrap;

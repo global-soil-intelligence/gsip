@@ -15,6 +15,9 @@ export const RELATED_PROJECTS = [
     href: 'https://viridisconservation.com/ecosystem',
   },
 ] as const
+// WP-SITE-1L: an existing, unrelated open project. Naming it claims no partnership.
+export const OPEN_SOIL_SPECTRAL_LIBRARY =
+  'https://soilspectroscopy.github.io/ossl-manual/'
 export const STEWARDSHIP_LINE = 'GSIP is stewarded by Viridis LLC.'
 const captureLive = import.meta.env.VITE_CAPTURE_LIVE === 'true'
 const datasetUrl = import.meta.env.VITE_DATASET_URL?.trim()
@@ -59,9 +62,9 @@ export const pageMeta: Record<
   },
   home: {
     description:
-      'An open soil spectral reference library in development: smartphone observations linked to instrument spectra and laboratory evidence.',
+      'Open tools in development that link smartphone soil photos to instrument spectra and laboratory evidence from the same physical samples.',
     eyebrow: 'Open science for the ground beneath us',
-    title: 'Build the world’s open soil spectral library.',
+    title: 'Connect phone photos to measured soil.',
   },
   methods: {
     description:
@@ -164,7 +167,8 @@ function Footer({ page }: { page: PageId }) {
       <div className="footer-lead">
         <Brand page={page} />
         <p>
-          Building an open soil spectral library for future models and maps.
+          Linking phone photos to measured soil evidence, for future models and
+          maps.
         </p>
       </div>
       <div className="footer-links">
@@ -277,10 +281,18 @@ function HomePage() {
             <p className="eyebrow">{pageMeta.home.eyebrow}</p>
             <h1>{pageMeta.home.title}</h1>
             <p className="hero-deck">
-              We’re building a shared reference library that connects smartphone
-              soil observations and sample metadata with instrument spectra and
-              laboratory evidence from the same physical samples. Open AI models
-              and better soil maps are the goal.
+              GSIP is building open tools and records that link smartphone soil
+              photos and sample notes to instrument spectra and laboratory
+              evidence from the same physical samples. Open AI models and better
+              soil maps are the goal.
+            </p>
+            <p className="hero-stage">
+              Measured soil spectra already have an open home in the{' '}
+              <a href={OPEN_SOIL_SPECTRAL_LIBRARY}>
+                Open Soil Spectral Library
+              </a>
+              . GSIP is a separate, independent project working on the
+              phone-photo side. A phone photo is not a spectrum.
             </p>
             <div className="button-row">
               <a className="button button-primary" href={repository}>
