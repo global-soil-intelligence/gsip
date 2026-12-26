@@ -24,6 +24,9 @@ Notes:
 
 - **Data licences are separate from code licences.** OSSL combines collections with different terms. GSIP
   admits a row only when its own licence allows it.
+- **Open phone photos with laboratory carbon exist.** 84 Brazilian soils on four phones
+  ([Zenodo 22876123](https://doi.org/10.5281/zenodo.22876123), CC BY 4.0) test the
+  [side-by-side comparison](SIDE_BY_SIDE_BENCHMARK.md). They are downloaded to run it, never copied here.
 - **OpenCV's card finder** read 18 of 19 photographs of real 24-patch cards in the test set published by
   the colour-checker-detection project, and gave no reading for the other. Those photos are not copied here.
 - **colour-checker-detection** also offers a machine-learning detector whose inference script is AGPL-3.0.

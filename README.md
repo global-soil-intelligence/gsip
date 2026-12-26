@@ -49,14 +49,20 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
 - **Estimate basis (proposed).** [SPEC §17](docs/SPEC.md#17-reference-card-editions-colour-normalisation-and-estimate-basis-v18)
   proposes a phone photo plus existing soil maps, never a photo alone, always with uncertainty.
   It was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
-  proposal and is not yet adopted by the owner. No soil-property estimator is built or approved;
-  `ml/` holds only a synthetic reconstruction demo and the colour benchmark below.
+  proposal and is not yet adopted by the owner. No estimator of a soil-property amount is built, and none is approved;
+  `ml/` holds only a synthetic reconstruction demo and the two benchmarks below.
 - **What colour alone can say.** On open laboratory spectra from the Open Soil Spectral Library,
   simulated colour explained about 39 % of the variation in organic carbon on a log scale
   (28 to 30 % in plain percent) in soil with at most 12 % carbon, and about a tenth or less for clay
   and pH. No photograph was used, and field photos will usually do worse.
-  See the [colour benchmark](docs/COLOUR_BENCHMARK.md) and the
+  See the [colour benchmark](docs/COLOUR_BENCHMARK.md), the
+  [side-by-side phone photo test](docs/SIDE_BY_SIDE_BENCHMARK.md) and the
   [open projects GSIP can build on](docs/UPSTREAM_PROJECTS.md).
+- **Which of two soils looks richer.** Offline research code compares two dry soils by how dark they
+  look, or says "too close to call". On open photos of 84 Brazilian soils from four phones it was right
+  92 to 93 % of the time when it answered, which was for 26 to 44 % of pairs. Made to answer every
+  pair, it was right 77 to 79 % of the time. Those photos show one
+  prepared soil each, so a real side-by-side field photo is still untested. It is in no app.
 - **Reference cards.** Photo checks find either card, hide it from the soil checks and, when
   exactly one card can be read, fit a per-photo colour normalisation
   ([#113](https://github.com/global-soil-intelligence/gsip/pull/113)). That normalisation is for

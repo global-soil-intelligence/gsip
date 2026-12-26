@@ -727,6 +727,22 @@ Acceptance criteria:
       identity, prediction or model. Scores for mineral soil are reported apart from organic soil.
 - [ ] Tests use invented spectra only; lint, types, the Python suite and independent review pass.
 
+**WP-LIB-6B: Side-by-side comparison, tested on real phone photos**
+Scope: Justin directed on 26 December 2026 that the test must suit a farmer with one phone and no printer, and
+that the engine be built and tested on data GSIP finds itself. Adds `pipeline/compare_soils.py`,
+`ml/phone_pair_benchmark.py` and [SIDE_BY_SIDE_BENCHMARK.md](SIDE_BY_SIDE_BENCHMARK.md). Offline research
+code: K1 still binds, and no app, API, map, schema, service, dependency or activation flag changes.
+
+Acceptance criteria:
+
+- [ ] The engine returns a comparison or declines; it never returns an amount, and every answer carries the caveat.
+- [ ] It refuses unless both soils are declared dry, and refuses small, blown-out or black regions.
+- [ ] The cut-off is fixed before scoring and pinned by a test; nothing is fitted to the photos scored.
+- [ ] The benchmark checks every photo's published hash, stops on a missing or unreadable photo, and writes
+      totals only. No third-party photo or laboratory value enters the repository.
+- [ ] The write-up says pairs are two photos, not one, and states what is untested.
+- [ ] Tests use invented images only; lint, types, the Python suite and independent review pass.
+
 **WP-LIB-5C: Scoped peer authority and transport — owner-policy hold**
 
 Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source/physical-reference verification in LIB-6 where claimed, approved legal/private-sharing purpose, peer admission, exact credential/cleanup lifecycle and the SPEC §16.13 choices. Its architecture detail and real-source implementation require a subsequent reviewed amendment after those choices; do not fill the gaps with an invented token or trust scheme.
