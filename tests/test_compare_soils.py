@@ -109,6 +109,7 @@ def test_messages_never_promise_an_amount_or_a_laboratory_result() -> None:
     for result in answers:
         assert message(result).endswith(CAVEAT)
         assert not any(character.isdigit() for character in message(result))
+    assert "one photo" in CAVEAT and "same light" in CAVEAT
     refused = message(compare(DARK, PALE, both_dry=False))
     assert "dry" in refused and "richer" not in refused
 
@@ -221,6 +222,18 @@ def test_equal_carbon_is_not_scored() -> None:
     assert (main["pairs"], main["right_share"], main["interval_95"]) == (2, 1.0, [1.0, 1.0])
 
 
+def test_identical_soils_are_never_answered_even_with_no_cut_off() -> None:
+    report = bench.evaluate({"a": photos([90, 90])}, np.array([9.0, 4.0]), ["x", "y"])
+    phone = report["one_phone"][0]  # type: ignore[index]
+    assert [row["answered"] for row in phone["by_cut_off"]] == [0] * len(bench.CUT_OFFS)
+
+
+def test_a_soil_still_unusable_after_matching_is_counted_as_refused() -> None:
+    report = bench.evaluate({"a": photos([3, 150])}, np.array([9.0, 4.0]), ["x", "y"])
+    phone = report["one_phone"][0]  # type: ignore[index]
+    assert (phone["refused_matched"], phone["refused_as_taken"]) == (1, 1)
+
+
 def test_the_interval_redraws_soils_not_pairs() -> None:
     # Every draw of four soils, worked through in full, against the sampled interval.
     pairs = np.array([(i, j) for i in range(4) for j in range(i + 1, 4)])
@@ -233,7 +246,7 @@ def test_the_interval_redraws_soils_not_pairs() -> None:
             shares.append((right * weight).sum() / weight.sum())
     result = bench.score(np.ones(6, bool), right, pairs, 4)
     assert result["interval_95"] == pytest.approx(np.quantile(shares, (0.025, 0.975)), abs=0.02)
-    # Six soils in a row of links: weighting only one end of a pair would be too narrow.
+    # One soil linked to eleven others: weighting only one end of a pair would be too narrow.
     links = np.array([(0, n) for n in range(1, 12)])
     star = bench.score(np.ones(11, bool), np.arange(11) < 6, links, 12)
     assert isinstance(star["interval_95"], list)
