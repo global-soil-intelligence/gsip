@@ -14,8 +14,8 @@ import numpy as np
 from pipeline.colour_correction import srgb_to_lab
 
 COMPARISON_VERSION = "darker-is-richer-v1"
-# CIE L* units. Fixed on simulated colours of other soils before any photo with a laboratory value
-# was scored; ml/phone_pair_benchmark.py reports what it does on real photos.
+# CIE L* units. Chosen on simulated colours of other soils, not on the phone photos.
+# ml/phone_pair_benchmark.py reports this and other cut-offs on real photos.
 MIN_LIGHTNESS_GAP = 10.0
 MIN_PIXELS = 400
 MAX_BLOWN_SHARE = 0.05
@@ -47,7 +47,10 @@ _FIXES: dict[Reason, str] = {
     "too_bright": "The photo is too bright. Move both soils into even shade.",
     "too_dark": "The photo is too dark. Move both soils into even daylight.",
 }
-CAVEAT = "This is an estimate from colour and can be wrong. It is not a laboratory result."
+CAVEAT = (
+    "This only holds for two dry soils in one photo, in the same light. "
+    "It is an estimate from colour and can be wrong. It is not a laboratory result."
+)
 
 
 def _pixels(region: np.ndarray) -> np.ndarray:
@@ -71,8 +74,10 @@ def compare(first: np.ndarray, second: np.ndarray, *, both_dry: bool) -> Compari
 
     `both_dry` is the person's own answer. A photo cannot show it, so there is no default."""
 
+    if not isinstance(both_dry, bool):
+        raise TypeError("both_dry must be True or False")
     regions = _pixels(first), _pixels(second)
-    if both_dry is not True:
+    if not both_dry:
         return Comparison("retake", "not_dry")
     for pixels in regions:
         if problem := _problem(pixels):
