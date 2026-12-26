@@ -379,6 +379,23 @@ Acceptance criteria:
 - [ ] Lint, the language check, types, unit tests, the build, the site budget and independent review
       pass. Justin retains merge and Pages approval; capture and library uploads stay closed.
 
+**WP-SITE-1K: The map explains itself**
+Scope: the public map page went blank in a browser without WebGL2, because MapLibre's constructor
+threw and React unmounted the page. While the ISRIC fallback is in use, the page also labelled ISRIC's
+key in g/kg and pH although it prints stored values (carbon in dg/kg, pH times ten), let that tall key
+cover the introduction, and invited contributions while capture is closed. This is a presentation
+package. It changes no data, tile source, service, licence, dependency, capture authority or
+activation flag.
+
+Acceptance criteria:
+
+- [ ] Without WebGL2 the page keeps its heading and navigation and says why there is no map.
+- [ ] The note beside ISRIC's key gives its real units, derived from the palette's `soilgrids.scale`.
+- [ ] At 390x844, 1024x768 and 1280x800 the two panels do not overlap, with the key folded or open.
+- [ ] With capture closed, the header link reads "Public capture closed" and opens the launch status.
+- [ ] Regression tests fail on the old page; lint, the language check, types, unit tests, the build, the
+      map budget, browser tests and independent review pass. Capture and library uploads stay closed.
+
 **WP-AGENT-1: Agent-readable GSIP**
 Scope:
 
