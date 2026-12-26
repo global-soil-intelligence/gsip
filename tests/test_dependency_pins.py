@@ -25,3 +25,26 @@ def test_the_edge_functions_and_the_schema_package_pin_the_same_zod() -> None:
     pnpm = (ROOT / "pnpm-lock.yaml").read_text()
     locked = re.findall(r"^  zod@([^:\n]+):\n    resolution: \{integrity: ([^}]+)\}", pnpm, re.M)
     assert locked == [(version, lock["npm"][f"zod@{version}"]["integrity"])]
+
+
+def test_apps_share_one_vite_pin() -> None:
+    pins = {
+        app: json.loads((ROOT / "apps" / app / "package.json").read_text())["devDependencies"]["vite"]
+        for app in ("capture-pwa", "map-web", "site-web")
+    }
+    assert len(set(pins.values())) == 1, pins
+
+
+def test_patched_npm_packages_do_not_fall_back() -> None:
+    fixed = {
+        "vite": (8, 3, 7),
+        "cross-spawn": (7, 1, 1),
+        "tar": (8, 0, 2),
+        "parse5": (8, 1, 1),
+        "terser": (5, 51, 3),
+    }
+    lock = (ROOT / "pnpm-lock.yaml").read_text()
+    for name, minimum in fixed.items():
+        found = re.findall(rf"^  {name}@(\d+)\.(\d+)\.(\d+):", lock, flags=re.MULTILINE)
+        assert found, name
+        assert all(tuple(map(int, version)) >= minimum for version in found), (name, found)

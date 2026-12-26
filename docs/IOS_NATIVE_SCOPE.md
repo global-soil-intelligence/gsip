@@ -163,6 +163,15 @@ prototype nor proves native build or device compatibility. Native execution, phy
 backup acceptance, implementation exceptions, production, capture and library activation keep
 their separate approval and evidence gates.
 
+**Security dependency binding maintenance (2026-12-25):** WP-SEC-3 moves vite, tar, cross-spawn and
+other vulnerable packages to patched releases
+([DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md)). The snapshot refreshes only the
+`pnpm-lock.yaml` and `apps/capture-pwa/package.json` bindings to those exact bytes; in the second
+file only the vite version changes. The Capacitor and native package pins, the file, import and API
+scope, owner policy, prohibited operations and `document_grants_implementation:false` are unchanged.
+The Capacitor CLI now unpacks its templates with tar 8. This maintenance neither admits the held
+prototype nor proves device compatibility, and every separate approval and evidence gate stays.
+
 The helper receives a **fresh runner-owned disposable copy**, never ordinary generated App or
 existing simulator/app data. Pin exact CLI version, source/templates and every generated preimage;
 reject changed/missing/duplicate/unknown template anchors, links, special files and traversal before
