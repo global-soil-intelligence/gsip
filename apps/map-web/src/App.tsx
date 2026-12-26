@@ -46,7 +46,7 @@ export function Legend({ layer }: { layer: PriorLayer }) {
               tabIndex={0}
             >
               <img
-                alt={`ISRIC legend for ${layer.label}. ${wmsLegendNote(layer)}`}
+                alt={`ISRIC legend for ${layer.label}`}
                 onError={() => setLegendFailed(true)}
                 src={wmsLegendUrl(layer)}
               />
@@ -107,8 +107,9 @@ export function App() {
         },
         zoom: 1.7,
       })
-    } catch {
+    } catch (error) {
       // MapLibre throws when WebGL2 is missing. Uncaught here, that would unmount the page.
+      console.warn('The map could not start', error)
       setMapFailed(true)
       return
     }
@@ -260,56 +261,58 @@ export function App() {
         </a>
       </header>
 
-      <section className="map-intro" aria-labelledby="map-title">
-        <p className="eyebrow">Open soil context</p>
-        <h1 id="map-title">Read the ground globally.</h1>
-        <p>
-          Explore SoilGrids priors alongside privacy-preserving community
-          coverage. Zooming past level 8 overzooms the same native soil tiles—no
-          false precision is introduced.
-        </p>
-      </section>
+      <div className="map-side">
+        <section className="map-intro" aria-labelledby="map-title">
+          <p className="eyebrow">Open soil context</p>
+          <h1 id="map-title">Read the ground globally.</h1>
+          <p>
+            Explore SoilGrids priors alongside privacy-preserving community
+            coverage. Zooming past level 8 overzooms the same native soil
+            tiles—no false precision is introduced.
+          </p>
+        </section>
 
-      {mapFailed ? (
-        <section
-          className="layer-panel map-unavailable"
-          aria-labelledby="map-unavailable-title"
-          role="alert"
-        >
-          <h2 id="map-unavailable-title">The map can’t be drawn here.</h2>
-          <p>
-            It needs WebGL2 graphics, which this browser or device has turned
-            off or doesn’t support. Try an up-to-date browser, or turn on
-            hardware acceleration.
-          </p>
-          <p>
-            <a href="../methods/">How the soil layers are used</a>
-            <a href="../data/">Open data plan</a>
-            <a href="https://soilgrids.org/">SoilGrids at ISRIC</a>
-          </p>
-        </section>
-      ) : (
-        <section className="layer-panel" aria-label="Map layers">
-          <p className="panel-label">Soil property</p>
-          <div className="layer-buttons">
-            {PRIOR_LAYERS.map((layer) => (
-              <button
-                aria-pressed={activeLayer === layer.id}
-                key={layer.id}
-                onClick={() => chooseLayer(layer.id)}
-                type="button"
-              >
-                <span>{layer.label}</span>
-                <small>{layer.unit}</small>
-              </button>
-            ))}
-          </div>
-          <Legend key={selected.id} layer={selected} />
-          <p className="map-status" aria-live="polite">
-            {mapStatus}
-          </p>
-        </section>
-      )}
+        {mapFailed ? (
+          <section
+            className="layer-panel map-unavailable"
+            aria-labelledby="map-unavailable-title"
+            role="alert"
+          >
+            <h2 id="map-unavailable-title">The map can’t be drawn here.</h2>
+            <p>
+              It needs WebGL2 graphics, which most likely this browser or device
+              has turned off or doesn’t support. Try an up-to-date browser, or
+              turn on hardware acceleration.
+            </p>
+            <p>
+              <a href="../methods/">How the soil layers are used</a>
+              <a href="../data/">Open data plan</a>
+              <a href="https://soilgrids.org/">SoilGrids at ISRIC</a>
+            </p>
+          </section>
+        ) : (
+          <section className="layer-panel" aria-label="Map layers">
+            <p className="panel-label">Soil property</p>
+            <div className="layer-buttons">
+              {PRIOR_LAYERS.map((layer) => (
+                <button
+                  aria-pressed={activeLayer === layer.id}
+                  key={layer.id}
+                  onClick={() => chooseLayer(layer.id)}
+                  type="button"
+                >
+                  <span>{layer.label}</span>
+                  <small>{layer.unit}</small>
+                </button>
+              ))}
+            </div>
+            <Legend key={selected.id} layer={selected} />
+            <p className="map-status" aria-live="polite">
+              {mapStatus}
+            </p>
+          </section>
+        )}
+      </div>
     </main>
   )
 }

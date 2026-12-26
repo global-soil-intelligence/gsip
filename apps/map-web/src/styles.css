@@ -82,21 +82,35 @@ a {
   color: #10251f;
 }
 
-.map-intro,
-.layer-panel {
+/* One column holds both panels, so they cannot cover each other; a short window scrolls it. */
+.map-side {
   position: fixed;
   z-index: 3;
+  top: 6rem;
+  bottom: 1.5rem;
   left: clamp(1rem, 3vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
   max-width: min(27rem, calc(100vw - 2rem));
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.map-intro,
+.layer-panel {
+  flex: none;
+  max-width: 100%;
+  pointer-events: auto;
   border: 1px solid rgba(244, 240, 223, 0.18);
   border-radius: 1.2rem;
   background: rgba(12, 34, 28, 0.88);
-  box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(18px);
 }
 
 .map-intro {
-  top: 6rem;
   padding: 1.4rem 1.5rem;
 }
 
@@ -127,7 +141,6 @@ h1 {
 }
 
 .layer-panel {
-  bottom: 1.5rem;
   padding: 1rem;
 }
 
@@ -196,7 +209,7 @@ h1 {
 }
 
 .legend-scroll {
-  max-height: min(9rem, 20vh);
+  max-height: min(9rem, 16vh);
   overflow: auto;
 }
 
@@ -252,8 +265,12 @@ h1 {
     font-size: 0.78rem;
   }
 
-  .map-intro {
+  .map-side {
     top: 5rem;
+    right: 1rem;
+    left: 1rem;
+    align-items: stretch;
+    max-width: none;
   }
 
   .map-intro > p:last-child {
@@ -265,11 +282,23 @@ h1 {
     top: 14rem;
     bottom: auto;
   }
+}
 
-  .layer-panel {
-    right: 1rem;
-    left: 1rem;
-    max-width: none;
+@media (max-width: 620px) and (max-height: 760px) {
+  .map-intro {
+    padding: 0.8rem 1rem;
+  }
+
+  .map-intro .eyebrow {
+    display: none;
+  }
+
+  .map-intro h1 {
+    font-size: 1.5rem;
+  }
+
+  .maplibregl-ctrl-bottom-right {
+    top: 9rem;
   }
 }
 
