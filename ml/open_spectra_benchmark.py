@@ -310,7 +310,7 @@ def _interval_score(
 
 def _prepared(samples: Samples, name: str, mask: np.ndarray) -> np.ndarray:
     values = samples.values[name][mask]
-    return np.log1p(values) if TARGETS[name].log else values
+    return np.asarray(np.log1p(values) if TARGETS[name].log else values)
 
 
 def evaluate(samples: Samples) -> tuple[list[Result], list[Transfer]]:
