@@ -72,7 +72,8 @@ Run each photo through `pipeline.qa_cards.evaluate_photo_with_cards` on your own
 keep its private colour record. Colour differences are CIE76 in CIELAB (D65), the measure the
 pipeline already uses; report CIEDE2000 beside it if you can.
 
-`pipeline.bench_test` computes the scores below except where noted. Two things differ from photo QA:
+`pipeline.bench_test` computes most of the scores below; what it leaves out is listed at the end of
+this passage. Two things differ from photo QA:
 
 - **Soil colour.** The pipeline's own soil colour is the median of everything near the card that
   is not a card. With a tray and a judge card in the frame that includes background. For this test, the tool takes the
@@ -82,8 +83,10 @@ pipeline already uses; report CIEDE2000 beside it if you can.
   finder and takes the median of the middle of each patch. Give the maker's values with
   `--judge-reference`; GSIP ships none.
 
-Part B (field profiles), the control's known neutral colour and the comparison between two machines
-are not scored by the tool. `private-per-photo.csv` holds the digests to compare.
+The tool does not score Part B (field profiles), the control's known neutral colour, or the comparison
+between two machines. For broken rules it gives the shift in soil colour and the judge-card score, not
+the change in scores 3 and 4. A target is judged only when at least three groups, and at least 80 % of
+those planned, could be compared. `private-per-photo.csv` holds the digests to compare.
 
 1. **Detection.** For each card print, phone and light: the share of photos where exactly one
    card was found and read, the share refused, and the share where no card was found. The

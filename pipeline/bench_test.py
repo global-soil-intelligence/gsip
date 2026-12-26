@@ -28,6 +28,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+from PIL import ExifTags, Image
 
 from card import design as a6
 from card import node_design as node
@@ -38,8 +39,9 @@ from pipeline.judge_card import load_reference, read_judge_card
 from pipeline.qa_cards import evaluate_photo_with_cards
 
 BENCH_VERSION = "gsip-bench-v1"
-REPOSITORY = Path(__file__).resolve().parents[1]
-COLUMNS = ("photo", "phone", "sample", "light", "card", "rule", "repeat")
+COLUMNS = ("photo", "phone", "sample", "light", "card", "rule", "repeat", "camera")
+# The standard procedure locks white balance and exposure. Most stock camera apps cannot.
+CAMERAS = ("locked", "automatic")
 DIFFUSE = ("open-shade", "overcast", "diffuser", "indoor-lamp")
 SUN = "direct-sun"
 MAIN_CARD = "a6-1"
@@ -56,6 +58,9 @@ SOIL_OFFSET_MM = 75.0
 SOIL_SIDE_MM = 30.0
 MIN_SOIL_PIXELS = 400
 MIN_GROUPS = 3
+# A target is only judged when this share of the planned comparisons could be made. Otherwise the
+# photos that failed normalisation would silently leave the result.
+MIN_COVERAGE = 0.8
 
 Lab = np.ndarray
 
@@ -69,6 +74,7 @@ class Shot:
     card: str
     rule: str
     repeat: int
+    camera: str = "locked"
 
 
 @dataclass
@@ -84,7 +90,7 @@ class Reading:
     repeatable: bool = True
 
 
-def small_set() -> list[Shot]:
+def small_set(camera: str = "automatic") -> list[Shot]:
     """44 photos: 2 phones, 3 soils, 2 diffuse lights, one soil in direct sun, 2 with no card."""
 
     cells = [
@@ -95,21 +101,24 @@ def small_set() -> list[Shot]:
             *((f"soil-{i}", light) for light in ("open-shade", "indoor-lamp") for i in (1, 2, 3)),
         ]
     ]
-    return _shots(cells, [], ["phone-1", "phone-2"])
+    return _shots(cells, [], ["phone-1", "phone-2"], camera)
 
 
-def full_set() -> list[Shot]:
+def full_set(camera: str = "locked") -> list[Shot]:
     """Part A of the validation plan: 393 photos."""
 
     phones = ["phone-1", "phone-2", "phone-3"]
     samples = [*(f"soil-{i}" for i in range(1, 7)), "grey-card"]
     cells = [(p, s, light, MAIN_CARD) for p in phones for light in (SUN, *DIFFUSE) for s in samples]
     cells += [("phone-1", s, "open-shade", card) for card in ("a6-2", "node") for s in samples]
-    return _shots(cells, list(RULES), phones)
+    return _shots(cells, list(RULES), phones, camera)
 
 
 def _shots(
-    cells: Iterable[tuple[str, str, str, str]], rules: Sequence[str], phones: Sequence[str]
+    cells: Iterable[tuple[str, str, str, str]],
+    rules: Sequence[str],
+    phones: Sequence[str],
+    camera: str,
 ) -> list[Shot]:
     rows = [(*cell, KEPT, i) for cell in cells for i in range(1, REPEATS + 1)]
     rows += [
@@ -119,20 +128,21 @@ def _shots(
     ]
     rows += [(phone, "soil-1", "indoor-lamp", "none", KEPT, 1) for phone in phones]
     return [
-        Shot(f"{number:03d}.jpg", phone, sample, light, card, rule, repeat)
+        Shot(f"{number:03d}.jpg", phone, sample, light, card, rule, repeat, camera)
         for number, (phone, sample, light, card, rule, repeat) in enumerate(rows, start=1)
     ]
 
 
 def private_folder(path: Path) -> Path:
     folder = path.expanduser().resolve()
-    if folder == REPOSITORY or REPOSITORY in folder.parents:
-        raise ValueError("keep the bench folder outside the repository: its photos are private")
+    if any((parent / ".git").exists() for parent in (folder, *folder.parents)):
+        raise ValueError("keep the bench folder outside any git repository: its photos are private")
     return folder
 
 
 def write_plan(folder: Path, shots: Sequence[Shot]) -> Path:
-    folder.mkdir(parents=True, exist_ok=True)
+    for phone in {shot.phone for shot in shots}:
+        (folder / phone).mkdir(parents=True, exist_ok=True)
     sheet = folder / "shots.csv"
     with sheet.open("x", encoding="utf-8", newline="") as output:
         writer = csv.writer(output)
@@ -149,12 +159,22 @@ def read_sheet(sheet: Path) -> list[Shot]:
         shots = []
         for line, row in enumerate(reader, start=2):
             value = {name: (row[name] or "").strip() for name in COLUMNS}
-            allowed = {"card": CARDS, "light": (*DIFFUSE, SUN), "rule": (KEPT, *RULES)}
+            allowed = {
+                "camera": CAMERAS,
+                "card": CARDS,
+                "light": (*DIFFUSE, SUN),
+                "rule": (KEPT, *RULES),
+            }
             for name, choices in allowed.items():
                 if value[name] not in choices:
                     raise ValueError(f"shots.csv line {line}: {name} must be one of {[*choices]}")
             if not all(value.values()) or not value["repeat"].isdigit():
                 raise ValueError(f"shots.csv line {line}: every column needs a value")
+            # These two reach the report, so they cannot be free text.
+            if not re.fullmatch(r"phone-\d+", value["phone"]):
+                raise ValueError(f"shots.csv line {line}: phone must look like phone-1")
+            if not re.fullmatch(r"soil-\d+|grey-card", value["sample"]):
+                raise ValueError(f"shots.csv line {line}: sample must look like soil-1")
             if Path(value["photo"]).name != value["photo"]:
                 raise ValueError(f"shots.csv line {line}: photo must be a plain file name")
             shots.append(Shot(**{**value, "repeat": int(value["repeat"])}))  # type: ignore[arg-type]
@@ -165,7 +185,7 @@ def read_sheet(sheet: Path) -> list[Shot]:
 
 
 def collect(folder: Path) -> int:
-    """Copy each phone's photos to their names on the sheet. File names must sort in shot order."""
+    """Copy each phone's photos to their names on the sheet, in the order they were taken."""
 
     copies: list[tuple[Path, Path]] = []
     shots = read_sheet(folder / "shots.csv")
@@ -177,7 +197,7 @@ def collect(folder: Path) -> int:
         odd = [path.name for path in files if path.suffix.lower() not in (".jpg", ".jpeg")]
         if odd:
             raise ValueError(f"{phone}/{odd[0]} is not a JPEG. Set the phone to save JPEG")
-        files.sort(key=lambda path: [int(p) if p.isdigit() else p for p in _parts(path.name)])
+        files = _in_order(files)
         wanted = [shot for shot in shots if shot.phone == phone]
         if len(files) != len(wanted):
             raise ValueError(f"{phone} has {len(files)} photos but the sheet lists {len(wanted)}")
@@ -188,6 +208,32 @@ def collect(folder: Path) -> int:
     for path, target in copies:
         shutil.copyfile(path, target)
     return len(copies)
+
+
+def _taken(path: Path) -> str | None:
+    """The camera's own time, to the fraction of a second. Read to sort by and then forgotten."""
+
+    try:
+        with Image.open(path) as image:
+            fields = image.getexif().get_ifd(ExifTags.IFD.Exif)
+    except (OSError, ValueError):
+        return None
+    taken = fields.get(ExifTags.Base.DateTimeOriginal)
+    fraction = str(fields.get(ExifTags.Base.SubsecTimeOriginal) or "0").strip("\x00 ")
+    return f"{taken}.{fraction}" if taken else None
+
+
+def _in_order(files: Sequence[Path]) -> list[Path]:
+    """By time taken when every photo carries one, else by name with numbers compared as numbers.
+
+    Names alone mislead when a counter restarts or a phone adds a letter to some of them."""
+
+    def by_name(path: Path) -> list[int | str]:
+        return [int(part) if part.isdigit() else part for part in _parts(path.name)]
+
+    named = sorted(files, key=by_name)
+    times = {path: _taken(path) for path in named}
+    return sorted(named, key=lambda path: times[path] or "") if all(times.values()) else named
 
 
 def _parts(name: str) -> list[str]:
@@ -240,6 +286,13 @@ def measure(raw: bytes, shot: Shot) -> tuple[Reading, str, np.ndarray]:
         raise ValueError("photo is not a decodable image")
     cards = find_cards(image)
     preview = image.copy()
+    height = image.shape[0]
+    label = f"{shot.phone} {shot.sample} {shot.light} card:{shot.card} {shot.rule}"
+    for colour, weight in (((0, 0, 0), 5), ((255, 255, 255), 2)):
+        thickness = max(1, weight * height // 1000)
+        origin = (height // 50, height // 25)
+        font = cv2.FONT_HERSHEY_SIMPLEX
+        cv2.putText(preview, label, origin, font, height / 900, colour, thickness)
     outcome = "read" if record else "refused" if cards.outlines else "not-found"
     reading = Reading(shot, outcome, repeatable=calibration_digest(second) == digest)
     # A different card from the one on the sheet means the sheet and the photos are out of step.
@@ -308,15 +361,20 @@ def _between(
     means: dict[tuple[str, ...], tuple[Lab, Lab]],
     vary: int,
     allowed: Callable[[str, str], bool] = lambda _a, _b: True,
-) -> dict[str, object]:
-    """Pairwise difference between groups that differ only in the part numbered ``vary``."""
+) -> dict[str, dict[str, float | int | None]]:
+    """Mean pairwise difference between groups that differ only in the part numbered ``vary``.
 
-    before, after = [], []
+    One value for each combination of the other parts, so one soil on many phones counts once."""
+
+    pairs: dict[tuple[str, ...], list[tuple[float, float]]] = defaultdict(list)
     for (name_a, a), (name_b, b) in combinations(sorted(means.items()), 2):
         rest_a = name_a[:vary] + name_a[vary + 1 :]
         if rest_a == name_b[:vary] + name_b[vary + 1 :] and allowed(name_a[vary], name_b[vary]):
-            before.append(_distance(a[0], b[0]))
-            after.append(_distance(a[1], b[1]))
+            pairs[rest_a].append((_distance(a[0], b[0]), _distance(a[1], b[1])))
+    before, after = (
+        [float(np.mean([pair[side] for pair in found])) for found in pairs.values()]
+        for side in (0, 1)
+    )
     return {"before": _summary(before), "after": _summary(after)}
 
 
@@ -407,6 +465,17 @@ def score(readings: Sequence[Reading], reference: dict[str, Rgb] | None) -> dict
 
     no_card = [r for r in readings if r.shot.card == "none"]
     diffuse_photos = [r for r in main if r.shot.light in DIFFUSE]
+    phones_for: dict[tuple[str, str], set[str]] = defaultdict(set)
+    repeats_for: dict[tuple[str, ...], int] = defaultdict(int)
+    for reading in kept:
+        shot = reading.shot
+        repeats_for[(shot.phone, shot.sample, shot.light, shot.card)] += 1
+        if shot.card == MAIN_CARD and shot.light in DIFFUSE:
+            phones_for[(shot.sample, shot.light)].add(shot.phone)
+    planned = (
+        sum(count > 1 for count in repeats_for.values()),
+        sum(len(phones) > 1 for phones in phones_for.values()),
+    )
     repeatability = {"before": _summary(spread_before), "after": _summary(spread_after)}
     return {
         "bench_version": BENCH_VERSION,
@@ -418,7 +487,9 @@ def score(readings: Sequence[Reading], reference: dict[str, Rgb] | None) -> dict
             "photos": len(no_card),
             "uncalibrated": sum(r.outcome != "read" for r in no_card),
         },
+        "photos_with_card": len(kept),
         "photos_with_soil_colour": len(_usable(kept)),
+        "camera": sorted({r.shot.camera for r in readings}),
         "repeatability": repeatability,
         "across_phones": across_phones,
         "across_phones_direct_sun": across_phones_sun,
@@ -428,37 +499,42 @@ def score(readings: Sequence[Reading], reference: dict[str, Rgb] | None) -> dict
         "between_prints": prints,
         "broken_rules": rules,
         "same_result_twice": all(r.repeatable for r in readings),
-        "targets": _targets(repeatability, across_phones, diffuse_photos),
+        "targets": _targets(repeatability, across_phones, diffuse_photos, planned),
     }
 
 
-def _verdict(met: bool, count: object) -> str:
-    return "not enough data" if int(str(count)) < MIN_GROUPS else "met" if met else "not met"
+def _verdict(met: bool, compared: int, planned: int) -> dict[str, object]:
+    enough = compared >= MIN_GROUPS and compared >= MIN_COVERAGE * planned
+    return {
+        "verdict": ("met" if met else "not met") if enough else "not enough data",
+        "compared": compared,
+        "planned": planned,
+    }
 
 
 def _targets(
     repeatability: dict[str, dict[str, float | int | None]],
-    across: dict[str, object],
+    across: dict[str, dict[str, float | int | None]],
     diffuse: Sequence[Reading],
-) -> dict[str, str]:
-    before, after = across["before"], across["after"]
-    assert isinstance(before, dict) and isinstance(after, dict)  # noqa: S101 - narrows types
+    planned: tuple[int, int],
+) -> dict[str, dict[str, object]]:
+    before, after = across["before"]["median"], across["after"]["median"]
+    spread = repeatability["after"]["median"]
     read = sum(r.outcome == "read" for r in diffuse)
-    spread = repeatability["after"]
     return {
         "across phones: median at most 5 and at most half of before": _verdict(
-            bool(after["count"])
-            and float(after["median"]) <= 5
-            and float(after["median"]) <= float(before["median"]) / 2,
-            after["count"],
+            before is not None and after is not None and after <= 5 and after <= before / 2,
+            int(across["after"]["count"] or 0),
+            planned[1],
         ),
         "repeatability: median at most 2": _verdict(
-            spread["median"] is not None and spread["median"] <= 2, spread["count"]
+            spread is not None and spread <= 2,
+            int(repeatability["after"]["count"] or 0),
+            planned[0],
         ),
         "diffuse light: at least 90 % of photos read": _verdict(
-            (_share(read, len(diffuse)) or 0) >= 0.9, len(diffuse)
+            (_share(read, len(diffuse)) or 0) >= 0.9, len(diffuse), len(diffuse)
         ),
-        "direct sun and broken rules are worse or refused": "judge from the tables",
     }
 
 
@@ -481,11 +557,23 @@ def markdown(report: dict[str, object]) -> str:
         "# Bench test report",
         "",
         f"{report['photos']} photos. Colour differences are CIE76. Smaller is better.",
+        f"Soil colour could be normalised in {report['photos_with_soil_colour']} of "
+        f"{report['photos_with_card']} photos with a card. The others are left out of both "
+        "the before and the after figures.",
+        *(
+            ["Some or all photos used automatic camera settings, not the standard procedure."]
+            if report["camera"] != ["locked"]
+            else []
+        ),
         "A photograph is an RGB observation. No soil property is estimated.",
         "",
         "## Targets set before the test",
         "",
-        *(f"- {name}: **{verdict}**" for name, verdict in targets.items()),
+        *(
+            f"- {name}: **{item['verdict']}** ({item['compared']} of {item['planned']} compared)"
+            for name, item in targets.items()
+        ),
+        "- direct sun and broken rules are worse or refused: **judge from the tables**",
         "",
         "## Soil colour differences, before and after normalisation",
         "",
@@ -543,8 +631,10 @@ def run_score(folder: Path, reference: dict[str, Rgb] | None) -> dict[str, objec
     for shot in shots:
         try:
             reading, digest, preview = measure((folder / shot.photo).read_bytes(), shot)
-        except (ValueError, OSError) as error:
-            raise ValueError(f"{shot.photo}: {error}. Save photos as JPEG") from error
+        except OSError as error:
+            raise ValueError(f"{shot.photo} could not be opened. Is it a JPEG photo?") from error
+        except ValueError as error:
+            raise ValueError(f"{shot.photo}: {error}") from error
         readings.append(reading)
         private.append([shot.photo, reading.outcome, reading.normalised, digest])
         scale = min(1.0, 1200 / max(preview.shape[:2]))
@@ -568,6 +658,7 @@ def main(arguments: Sequence[str] | None = None) -> None:
     plan = commands.add_parser("plan", help="write the shot list")
     plan.add_argument("folder", type=Path)
     plan.add_argument("--set", choices=("small", "full"), default="small")
+    plan.add_argument("--camera", choices=CAMERAS, help="were white balance and exposure locked")
     collecting = commands.add_parser("collect", help="name the photos in the order taken")
     collecting.add_argument("folder", type=Path)
     scoring = commands.add_parser("score", help="score the photos on the shot list")
@@ -577,17 +668,18 @@ def main(arguments: Sequence[str] | None = None) -> None:
     try:
         folder = private_folder(options.folder)
         if options.command == "plan":
-            shots = small_set() if options.set == "small" else full_set()
+            build = small_set if options.set == "small" else full_set
+            shots = build(options.camera) if options.camera else build()
             print(f"{len(shots)} photos to take, listed in {write_plan(folder, shots)}")
             return
         if options.command == "collect":
             print(f"{collect(folder)} photos named. Next: score")
             return
         reference = load_reference(options.judge_reference) if options.judge_reference else None
-        report = run_score(folder, reference)
+        run_score(folder, reference)
     except (ValueError, FileNotFoundError, FileExistsError) as error:
         raise SystemExit(f"bench test: {error}") from error
-    print(json.dumps(report["targets"], indent=2))
+    print((folder / "report.md").read_text(encoding="utf-8"))
     print(f"Look through {folder / 'previews'}: the red square must be on soil in every photo.")
 
 
