@@ -102,8 +102,9 @@ compared it with itself. The engine wrongly called the darker copy richer for:
 
 ## What it may be used for
 
-Under [SPEC §17.1 K1](SPEC.md#171-rules-added) no estimate may rest on a photograph alone. This result does not
-change that rule. Offering the comparison to the public needs Justin's decision and a reviewed amendment.
+[SPEC §19](SPEC.md#19-side-by-side-comparison-on-the-phone-v20) allows one use: a person compares two dry soils on
+their own phone and is told which looks richer, or that it is too close to call. No amount, no upload, no record.
+Everything else stays under [K1](SPEC.md#171-rules-added): no estimate from a photograph alone.
 
 ## Run it again
 

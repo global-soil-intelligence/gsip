@@ -1,7 +1,8 @@
-# GSIP v19 — Open Soil Spectral Library Specification
+# GSIP v20 — Open Soil Spectral Library Specification
 
 **Project:** Global Soil Intelligence Project (globalsoilintelligence.com)
-**Version:** 19.0 proposed — 2026-11-23 (standard capture procedure and acquisition record)
+**Version:** 20.0 — 2026-12-26 (side-by-side comparison on the phone)
+**v20 amendment status (owner-approved in direction):** on 26 December 2026 Justin was shown the result in [SIDE_BY_SIDE_BENCHMARK.md](SIDE_BY_SIDE_BENCHMARK.md) and the recommendation to allow only a "which looks richer" comparison from one photo, never an amount, and answered "ok as recommended". §19 writes that down. The wording of S1–S6 is the authoring agent's. It approves building the page, not deploying it.
 **v19 amendment status (proposed; not adopted):** on 2026-11-23 Justin asked for the outside feedback on capture consistency to be turned into a standard capture procedure, a field kit and acquisition metadata, in one draft pull request. §18 records the rules that request stated; the field names, the resolution-9 area, the reuse of `calibrated`/`uncalibrated` and every default in the procedure are the authoring agent's proposal. At Justin's direction the specification text and the source arrive in the same draft pull request, not on a separate `docs/spec-v19` branch first. It changes no table, permission or activation gate, and authorizes no production action, estimator, model, purchase, print run or collection opening.
 **v18 amendment status (proposed; three points owner-directed):** on 2026-11-15 Justin asked for "photo plus historic soil maps", a colour control "for control reference" physically in the picture, and a card a contributor can order. §17 turns those three points into rules; everything else in §17 is the authoring agent's proposal. It is merged under Justin's same-day delegation ("you make the calls keep building as needed"), which covers source builds and merges only. It changes no table, permission or activation gate, and authorizes no production action, estimator, model, printer, price or collection opening.
 **v17 amendment status (approved/merged #89):** Justin's subsequent “go” approved the reviewed design and its source-build sequence. COLLECT-4A now prepares the pure guide session, atomic queue handoff and declared shared-writer fixes under [#90](https://github.com/global-soil-intelligence/gsip/issues/90). COLLECT-4B remains dependent on reviewed, green and merged 4A. No actual camera/device access, production action, deployment or collection opening is authorized. Default Pages/native capture and library uploads remain closed.
@@ -343,6 +344,8 @@ Science: coarse-texture accuracy and SOC RMSE on the holdout, interval coverage,
 Community and agents: external contributors merged, partner labs onboarded, dataset downloads and citations, agent integrations operating under a human of record, share of verified labels from agents.
 
 ## 14. Changelog
+
+- **v20.0 (2026-12-26):** adds §19 and one named exception to K1. A person may compare two dry soils in one photo, on their own phone, and be told which looks richer in organic carbon, or that it is too close to call. No amount, no upload, no record, no map or dataset entry. Deployment stays a separate owner decision.
 
 - **v19.0 proposed (2026-11-23):** adds §18. A written standard capture procedure for prepared samples and field profiles, a field kit list and a validation plan; a private, optional acquisition block (`gsip-capture-acquisition-v1`) on camera records, with library records accepting `gsip-library-v2`; a card gate under which only one detected, identified reference card makes a capture `calibrated`; calibrated and uncalibrated capture records kept in separate files. No table, permission, public protocol text, release format or activation gate changes. Nothing is tested with a printed card or a phone.
 
@@ -702,7 +705,7 @@ Acceptance evidence is separate per package. LIB-5A proves strict schemas, resou
 
 These are rules, numbered K1–K4 so as not to collide with existing labels.
 
-- **K1 — No estimate from a photograph alone.** This section authorizes no estimator. When one is separately approved, a soil-property estimate that leaves the server never has the basis `image` alone; `image` stays in the schema for internal decomposition. Public and agent-visible estimates are per published cell only (I7, I12), and carry intervals (I5). _Check:_ when an estimate schema exists, a test rejects a returned estimate whose basis is `image`.
+- **K1 — No estimate from a photograph alone.** This section authorizes no estimator. When one is separately approved, a soil-property estimate that leaves the server never has the basis `image` alone; `image` stays in the schema for internal decomposition. Public and agent-visible estimates are per published cell only (I7, I12), and carry intervals (I5). The one exception is the on-phone comparison of §19, which gives no amount and never reaches a server. _Check:_ when an estimate schema exists, a test rejects a returned estimate whose basis is `image`.
 - **K2 — The control is in the photograph.** Only a physical reference card photographed with the soil can normalise a photo. A drawn guide, an on-screen colour bar or a phone's own white balance is not a control (§5.1). _Check:_ no code path sets `normalised` without a card reading; fixture tests for card-less photos.
 - **K3 — Evidence pixels are never altered.** Normalisation produces numbers stored beside a photo. The stored and published photograph is the sanitized original. _Check:_ a test that the stored bytes equal the sanitizer's output.
 - **K4 — Contributing stays free.** A printed card is optional. The A6 card, a home print of the node card and card-less contribution all remain (B3). A measured print run is never a condition of `normalised`. _Check:_ the same limit applies to both editions and to every run code.
@@ -803,6 +806,17 @@ Reason: desk tests by the authoring agent on one openly licensed set of phone ph
 - Whether to split the public release by calibration status.
 - Whether to add a server column for the block, and whether the app should then send it.
 - The procedure document does not name the person whose feedback prompted it. Naming them needs the owner's decision and that person's agreement.
+
+## 19. Side-by-side comparison on the phone (v20)
+
+**Status: direction approved by Justin on 2026-12-26 ("ok as recommended"); wording by the authoring agent.** The bar he set is a farmer with one phone and no printer, card or second phone. This section is the only exception to K1. It approves no estimator of an amount, no server feature, no data collection and no deployment. I1–I15, L1–L7, K2–K4, C1–C5 and B1–B8 remain binding.
+
+- **S1 — A comparison, never an amount.** The answer is one of: soil A looks richer in organic carbon, soil B does, too close to call, or no answer. It never gives a number, a grade, a score, a change over time or a recommendation to act, and it is never evidence for a payment or credit. _Check:_ tests cover every possible answer and refuse digits in it.
+- **S2 — It stays on the phone.** The photo is read in the person's browser. The photo, the circles and the answer are never uploaded, stored, logged or published, and never enter the map, a dataset, the public API, an agent interface or training. No location is asked for. _Check:_ an end-to-end test uses the page with a photo and sees no request leave it.
+- **S3 — Only the tested rule.** The method and cut-off are those of `pipeline/compare_soils.py`. Changing either needs a new run of the benchmark, published with the change. _Check:_ the phone code and the Python code answer one shared set of cases identically.
+- **S4 — It refuses when it should.** No answer unless the person states that both soils are fully dry and in the same light. No answer from a region that is too small, too bright or too dark, or when the two regions overlap. _Check:_ tests for each refusal.
+- **S5 — Every answer shows its limits (I5).** Beside the answer, in plain words: it is an estimate from colour, how often it was right in the published benchmark, on which soils, and that it is untested on soils photographed outdoors. The page never calls itself a laboratory result.
+- **S6 — Evidence before confidence.** The page is labelled an early version until photos that really hold two soils, taken outdoors with laboratory values, have been scored and published. If that evidence shows it does no better than guessing, the page comes down.
 
 ---
 
