@@ -167,7 +167,17 @@ Acceptance:
 - [ ] C5: a version-1 library record validates, re-imports idempotently and has the same stored-bytes digest as on `main`; the new member is optional and refused on version-1 and instrument records.
 - [ ] Lint, type checks, the JavaScript and Python suites and the builds pass; the three bound files are unchanged against `main`; independent review has no open finding. The draft pull request is not merged, tagged, released or deployed.
 
-Held follow-ups: masking the node card in the offline RGB summary, so that a node-card capture can be `calibrated` there; a pipeline-set proof of the status, so that a hand-written local record cannot declare it; a real card detector in the app, with its dependency review; a server column for the block and sending it; splitting the public release by calibration status; reading a commercial colour card; the public-copy change for §5's distance and "down-weighted" wording; running the validation plan; checking the procedure against the three cited papers; an instrument measurement of a print.
+Held follow-ups: masking the node card in the offline RGB summary, so that a node-card capture can be `calibrated` there; a pipeline-set proof of the status, so that a hand-written local record cannot declare it; a real card detector in the app, with its dependency review; a server column for the block and sending it; splitting the public release by calibration status; reading a commercial colour card in photo QA; the public-copy change for §5's distance and "down-weighted" wording; running the validation plan; checking the procedure against the three cited papers; an instrument measurement of a print.
+
+**WP-COLLECT-7 — Score the first bench test.** Branch `wp-collect-7-bench-score`. Justin asked on 26 December 2026 to continue building toward the first real card test. Adds `pipeline/bench_test.py` (shot list, photo filing and the scores of [validation-plan.md](validation-plan.md)), `pipeline/judge_card.py` (an independent reader for a commercial 24-patch card) and [FIRST_BENCH_TEST.md](FIRST_BENCH_TEST.md). Offline and owner-run. It changes no photo QA, correction, capture, schema, service, dependency, licence or activation flag, and estimates no soil property.
+
+Acceptance:
+
+- [ ] The tool refuses a folder inside the repository; the two shareable files hold no file name, folder name or digest.
+- [ ] Soil colour comes only from one fixed square in the card's plane; if any part leaves the frame there is none.
+- [ ] Before and after use the same photos; refused and missing cards are counted; the plan's targets are unchanged and thin data reads "not enough data".
+- [ ] The commercial card is optional, is never used in a fit, and no maker's reference values are committed.
+- [ ] Tests use drawn photographs only; lint, types, the Python suite and independent review pass.
 
 The independent **WP-SITE-1H** ([issue #80](https://github.com/global-soil-intelligence/gsip/issues/80)) copy repair may correct the contradictory closed-page status and remove an assertion that only a legal review blocks collection. It changes no activation behavior and requires a negative regression proving the page remains closed with no upload controls. Collection readiness is tracked in [COLLECTION_READINESS.md](COLLECTION_READINESS.md).
 
