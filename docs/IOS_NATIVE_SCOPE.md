@@ -172,6 +172,13 @@ scope, owner policy, prohibited operations and `document_grants_implementation:f
 The Capacitor CLI now unpacks its templates with tar 8. This maintenance neither admits the held
 prototype nor proves device compatibility, and every separate approval and evidence gate stays.
 
+**Camera library binding maintenance (2026-12-26):** WP-APP-2B-CAMERA reviews ION camera 2.0.2, which
+new iOS builds now select, and updates its exact values in `scripts/app_notification_audit.py`
+([APP_NOTIFICATION_NATIVE_AUDIT.md](APP_NOTIFICATION_NATIVE_AUDIT.md)). The snapshot refreshes only
+that file's binding. The file, import and API scope, owner policy, prohibited operations and
+`document_grants_implementation:false` are unchanged, and every separate approval and evidence gate
+stays.
+
 The helper receives a **fresh runner-owned disposable copy**, never ordinary generated App or
 existing simulator/app data. Pin exact CLI version, source/templates and every generated preimage;
 reject changed/missing/duplicate/unknown template anchors, links, special files and traversal before

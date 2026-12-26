@@ -692,6 +692,16 @@ Acceptance:
 - [ ] Lint, type checks, all tests, the build and both size budgets pass; native CI builds both platforms with tar 8 unpacking the Capacitor templates.
 - [ ] The remediation note lists licence, release date and reason for each update, and each advisory left open with why; dependency-alert state is read back after merge.
 
+**WP-APP-2B-CAMERA: Review the iOS camera library 2.0.2 selection**
+
+Branch: `wp-app-2b-camera-2-0-2`. Scope: the `ion-ios-camera` entry in `scripts/app_notification_audit.py`, its review note in [APP_NOTIFICATION_NATIVE_AUDIT.md](APP_NOTIFICATION_NATIVE_AUDIT.md), that script's binding in `docs/ios-native-scope.json` with its note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. No audit rule, application source, permission or production change. Justin approved the review and update on 2026-12-26.
+
+Acceptance:
+
+- [ ] The full 2.0.0 to 2.0.2 source difference is reviewed against what the app calls, and the result is recorded.
+- [ ] Version, revision, manifest, licence, archive and source-tree values are exact; the audit still refuses any other selection.
+- [ ] The iOS job passes, including the audit, the parent build and the comparison.
+
 **WP-SEC-2: Second dependency security remediation**
 
 Branch: `wp-sec-2-dependency-remediation`. Scope: `packages/schema/package.json`, the root `package.json`, `pnpm-lock.yaml`, `supabase/functions/deno.json`, `supabase/functions/deno.lock`, `tests/test_dependency_pins.py`, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md), the `pnpm-lock.yaml` binding in `docs/ios-native-scope.json` with its note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. Moves zod to 4.6.6 in both places that resolve it (pnpm and the Edge Functions' Deno import map), serialize-javascript to 7.1.4 in the lockfile, and vitest to 4.1.12. Replaces Dependabot #110 and #105. No new dependency, no override, no age exemption, no application source change, no production action. Three build-tooling advisories (minimatch, glob, deepmerge) stay open with reasons recorded.
