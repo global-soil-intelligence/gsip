@@ -284,7 +284,8 @@ test('circles follow a drag, stop on release and stay on the photo', async ({
   const dropped = await centre()
   expect(dropped.x - start.x).toBeCloseTo(20, 0)
   expect(dropped.y - start.y).toBeCloseTo(-30, 0)
-  await page.mouse.move(start.x + 60, start.y + 20)
+  // Still over the circle, but no longer holding it.
+  await page.mouse.move(dropped.x - 8, dropped.y + 6, { steps: 3 })
   expect(await centre()).toEqual(dropped)
 
   const contained = async () => {
