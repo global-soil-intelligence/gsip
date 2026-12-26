@@ -5,8 +5,10 @@ about its reference cards and colour normalisation comes from generated photogra
 plan for the first test with a printed card, real phones and real light.
 
 It is a bench test by the project owner or an invited helper, on their own soil samples, with
-files kept on their own machine. It collects no contributor data, opens no hosted capture and
-needs no production system.
+files kept on their own machine. It collects no contributor data, opens no hosted capture and needs no production system.
+
+**Start with the [44-photo set](FIRST_BENCH_TEST.md).** It uses the same scores and the same targets, and
+needs no commercial card.
 
 ## The question
 
@@ -70,17 +72,18 @@ Run each photo through `pipeline.qa_cards.evaluate_photo_with_cards` on your own
 keep its private colour record. Colour differences are CIE76 in CIELAB (D65), the measure the
 pipeline already uses; report CIEDE2000 beside it if you can.
 
-Two things the pipeline does not do for you, so do them by hand and say how:
+`pipeline.bench_test` computes the scores below except where noted. Two things differ from photo QA:
 
 - **Soil colour.** The pipeline's own soil colour is the median of everything near the card that
-  is not a card. With a tray and a judge card in the frame that includes background. For this
-  test, take the median of a fixed square inside the tray instead, and apply the photo's fitted
-  normalisation to it with `pipeline.colour_correction.apply`.
-- **Judge card patches.** No GSIP code finds a commercial card. Take the median of a fixed
-  square inside each of its patches the same way.
+  is not a card. With a tray and a judge card in the frame that includes background. For this test, the tool takes the
+  median of a 30 mm square in the card's plane, centred 75 mm to the right of the card, and applies the
+  photo's fitted normalisation to it. A photo where the square leaves the frame gives no soil colour.
+- **Judge card patches.** `pipeline.judge_card` finds a 24-patch commercial card with OpenCV's own
+  finder and takes the median of the middle of each patch. Give the maker's values with
+  `--judge-reference`; GSIP ships none.
 
-A short script that does both from hand-marked corners is part of running this plan and does not
-exist yet.
+Part B (field profiles), the control's known neutral colour and the comparison between two machines
+are not scored by the tool. `private-per-photo.csv` holds the digests to compare.
 
 1. **Detection.** For each card print, phone and light: the share of photos where exactly one
    card was found and read, the share refused, and the share where no card was found. The

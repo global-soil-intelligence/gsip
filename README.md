@@ -62,6 +62,7 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
   ([#113](https://github.com/global-soil-intelligence/gsip/pull/113)). That normalisation is for
   a future estimator. It is not calibration: reference values are digital targets.
 - **Tested on generated photos only.** No printed card or phone photo has been used to test this.
+  The [44-photo bench test](docs/FIRST_BENCH_TEST.md) is ready for the first real card and phones.
   Uneven light between card and soil is not reliably caught
   ([#114](https://github.com/global-soil-intelligence/gsip/issues/114)).
 - **No field validation.** Nothing here predicts real-world accuracy.

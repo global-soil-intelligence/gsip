@@ -70,9 +70,9 @@ full-size chart; other countries and other days differ. It is an estimate.
 
 Limits, stated plainly:
 
-- **GSIP's software does not read a commercial card.** The pipeline detects only the two GSIP
+- **Photo checks do not read a commercial card.** The pipeline detects only the two GSIP
   cards, by their printed markers. A photo with only a commercial card is `uncalibrated` in GSIP
-  today. Reading one is a separate, unbuilt package.
+  today. Only the offline bench test reads one.
 - **Its first use here is as a judge, not as the reference.** In the
   [validation plan](validation-plan.md) the commercial card sits beside the GSIP card as a set of
   known colours the normalisation was not fitted to.
