@@ -106,7 +106,9 @@ TARGETS = {
 
 
 class Score(TypedDict):
+    # On the fitted scale, which is log(1 + value) for carbon.
     r2: float
+    r2_in_units: float
     median_absolute_error: float
 
 
@@ -290,9 +292,12 @@ def _score(truth: np.ndarray, guess: np.ndarray, log: bool) -> Score:
     total = float(((truth - truth.mean()) ** 2).sum())
     if total == 0:
         raise ValueError("the laboratory values do not vary")
-    natural = np.expm1(truth) - np.expm1(guess) if log else truth - guess
+    actual = np.expm1(truth) if log else truth
+    natural = actual - np.expm1(guess) if log else truth - guess
+    spread = float(((actual - actual.mean()) ** 2).sum())
     return {
         "r2": round(1 - float(((truth - guess) ** 2).sum()) / total, 3),
+        "r2_in_units": round(1 - float((natural**2).sum()) / spread, 3),
         "median_absolute_error": round(float(np.median(np.abs(natural))), 3),
     }
 
@@ -397,6 +402,21 @@ def main() -> None:
         "colour_source": "simulated from laboratory spectra; not photographs",
         "estimator": False,
         "admitted_licences": sorted(ADMITTED_LICENCES),
+        "settings": {
+            "grouping": "one-degree cell of the point, else of the county, else the site",
+            "folds": FOLDS,
+            "neighbours": NEIGHBOURS,
+            "interval": INTERVAL,
+            "ridge": RIDGE,
+            "targets": {
+                name: {
+                    "column": target.column,
+                    "scale": "log(1 + value)" if target.log else "as measured",
+                    "maximum": target.maximum if math.isfinite(target.maximum) else None,
+                }
+                for name, target in TARGETS.items()
+            },
+        },
         "samples_admitted": len(samples.collection),
         "samples_refused_for_licence": samples.refused_licence,
         "inputs_sha256": {

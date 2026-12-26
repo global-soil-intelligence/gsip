@@ -137,6 +137,7 @@ def test_report_finds_what_colour_carries_and_reveals_no_sample(
     assert scores["organic_carbon"]["baseline"]["r2"] <= 0.05
     assert "ph_water" not in scores
     assert report["estimator"] is False
+    assert report["settings"]["folds"] == bench.FOLDS
     assert "not photographs" in report["colour_source"]
     for private in ("s17", "p17", "20.456", ":20", "latitude"):
         assert private not in text
@@ -164,3 +165,104 @@ def test_mineral_soil_score_leaves_out_organic_soil() -> None:
         "organic_carbon": 1300,
         "organic_carbon_mineral": 1100,
     }
+
+
+@pytest.mark.parametrize(
+    ("centre", "expected"),
+    [
+        # Worked out separately with colour-science 0.4 (CIE 1931 2 degree, D65).
+        (450, [56, 61, 194]),
+        (500, [0, 153, 135]),
+        (560, [132, 176, 25]),
+        (610, [206, 99, 48]),
+        (660, [143, 55, 61]),
+    ],
+)
+def test_simulated_colour_matches_an_independent_library(centre: int, expected: list[int]) -> None:
+    wavelengths = np.array(bench.WAVELENGTHS)
+    peak = 0.05 + 0.55 * np.exp(-(((wavelengths - centre) / 40) ** 2))
+    assert np.abs(bench.simulated_srgb(peak) - expected).max() <= 1
+
+
+def invented(
+    collection: list[str], block: list[str], level: np.ndarray, carbon: np.ndarray
+) -> bench.Samples:
+    missing = np.full(len(level), np.nan)
+    return bench.Samples(
+        np.array(collection),
+        np.array(block),
+        np.array([curve(float(value)) for value in level]),
+        {
+            "organic_carbon": carbon,
+            "organic_carbon_mineral": missing,
+            "clay": missing,
+            "ph_water": missing,
+        },
+        0,
+    )
+
+
+def test_scores_cannot_borrow_from_the_same_place() -> None:
+    # Colour names the place and nothing else, and each place has its own random carbon. Any
+    # sample scored with help from its own place would look almost perfect.
+    generator = np.random.default_rng(3)
+    place = np.repeat(np.arange(60), 60)
+    level = 0.1 + 0.01 * place
+    carbon = generator.uniform(0, 10, 60)[place]
+    results, _ = bench.evaluate(
+        invented(["A"] * len(place), [str(p) for p in place], level, carbon)
+    )
+    assert results[0]["colour"]["r2"] < 0.3
+    assert results[0]["spectrum"]["r2"] < 0.3
+
+
+def test_transfer_is_scored_on_the_other_collection() -> None:
+    generator = np.random.default_rng(5)
+    level = 0.1 + 0.6 * generator.random(2200)
+    first = np.arange(2200) < 1000
+    # Darker means richer in A and poorer in B, so neither can be right about the other.
+    carbon = np.where(first, 8 * (0.75 - level), 8 * level)
+    results, transfers = bench.evaluate(
+        invented(
+            ["A" if a else "B" for a in first], [str(i % 60) for i in range(2200)], level, carbon
+        )
+    )
+    assert all(row["colour"]["r2"] > 0.9 for row in results)
+    assert {(t["trained_on"], t["scored_on"]): t["samples"] for t in transfers} == {
+        ("A", "B"): 1200,
+        ("B", "A"): 1000,
+    }
+    assert all(t["colour"]["r2"] < 0 and t["spectrum"]["r2"] < 0 for t in transfers)
+
+
+def test_interval_and_errors_are_in_laboratory_units() -> None:
+    # Carbon has nothing to do with colour, so the honest answer is the spread of carbon itself.
+    generator = np.random.default_rng(11)
+    carbon = generator.uniform(0, 10, 3000)
+    level = 0.1 + 0.6 * generator.random(3000)
+    results, _ = bench.evaluate(
+        invented(["A"] * 3000, [str(i % 60) for i in range(3000)], level, carbon)
+    )
+    colour = results[0]["colour"]
+    assert 0.85 <= colour["interval_coverage"] <= 0.93
+    assert 8 <= colour["interval_median_width"] <= 9.5
+    assert 2.2 <= colour["median_absolute_error"] <= 2.8
+
+
+def test_a_county_position_is_used_when_the_point_is_missing(tmp_path: Path) -> None:
+    spectra, lab, sites = files(tmp_path)
+    write(
+        sites,
+        SITES,
+        [[f"s{i}", "CC-BY", "NA", "NA", 44.2 + i / 10, -72.9, f"p{i}"] for i in range(4)],
+    )
+    assert set(bench.load(spectra, lab, sites).block.tolist()) == {"44:-73"}
+
+
+@pytest.mark.parametrize("value", [0, -0.1, 1.2, "NA"])
+def test_an_impossible_reflectance_drops_the_sample(tmp_path: Path, value: object) -> None:
+    spectra, lab, sites = files(tmp_path)
+    rows: list[list[object]] = [list(row) for row in csv.reader(spectra.open())]
+    rows[1][30] = value
+    write(spectra, [str(name) for name in rows[0]], rows[1:])
+    assert len(bench.load(spectra, lab, sites).collection) == 3

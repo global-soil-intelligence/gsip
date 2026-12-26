@@ -13,14 +13,15 @@ photos add moisture, texture, uneven light and camera processing, so they will u
 
 ## Findings
 
-1. **Colour carries some information about organic carbon.** In ordinary mineral soil it explains
-   about 39 % of the variation, in both collections.
-2. **Colour says little about clay or pH.** It explains about 11 % and 9 %.
+1. **Colour carries some information about organic carbon.** In soil with at most
+   12 % organic carbon it explains about 39 % of the variation on a log scale, or 28 to 30 % in plain
+   percent carbon.
+2. **Colour says little about clay or pH.** It explains about 11 % and 9 %, and the pH
+   figure is on the lucky side: other random splits average 6 %.
 3. **Beware the flattering number.** With peat and litter included, the United States score rises to
    0.76. Very dark, carbon-rich material is easy to tell apart; that is not skill on ordinary soil.
-4. **What is learned in one collection only partly carries to another.** On mineral soil the carbon
-   score falls to 0.18 and 0.32. With organic soil included it can be worse than no prediction at all.
-5. **The full spectrum does better than colour in every within-collection test.** That is the case
+4. **What is learned in one collection only partly carries to another.** On the same soils the carbon score falls to 0.18 and 0.32. With organic soil included it can be worse than no prediction at all.
+5. **The full spectrum does better than colour in every within-collection test, on the fitted scale.** That is the case
    for pairing photos with instruments.
 
 This supports [SPEC §17.1 K1](SPEC.md#171-rules-added): no estimate from a photograph alone.
@@ -40,11 +41,25 @@ error. The baseline always guesses the training median.
 | pH in water                   | ICRAF-ISRIC | 3,776   | 0.09      | 0.53             | 1.00           | 0.85         | 0.61           |
 
 Percentages are by weight. Carbon is fitted and scored for R² on a log scale; its errors are in
-percent by weight. "Mineral soil" means at most 12 % organic carbon.
+percent by weight. "Mineral soil" here means at most
+12 % organic carbon by laboratory measurement. Someone holding a phone would not know that value, and
+some surface litter layers fall under the cut.
 
 The colour prediction comes with a 90 % interval. It held 85 to 87 % of the true values, so it is
 slightly too narrow. For mineral soil in KSSL the typical interval was 3.3 percentage points of carbon
 wide, against 6.2 for the baseline: useful, and still wide.
+
+## How firm is the 39 %?
+
+- **The cut matters.** For KSSL, R² is 0.32, 0.35, 0.39 and 0.47 with cuts at 5, 8, 12 and 20 % carbon. For
+  ICRAF-ISRIC it is 0.32, 0.37, 0.39 and 0.40. The exact match at 12 % is partly coincidence.
+- **Distance matters in KSSL.** Keeping larger areas together lowers its score: 0.39 with one-degree
+  cells, 0.36 with five-degree and 0.32 with ten-degree. ICRAF-ISRIC stays at 0.39.
+- **The scale matters.** In plain percent carbon the colour R² is 0.28 for KSSL and 0.30 for ICRAF-ISRIC.
+  There the simple spectrum model makes a few very large errors on KSSL and scores below zero, although
+  its median error is the smallest.
+
+These extra checks average several random splits and are not part of the tool.
 
 ## Results between collections
 
@@ -71,13 +86,14 @@ the two collections were measured on different instruments.
   written.
 
 No settings were tuned. A separate check with gradient-boosted trees, split by site instead of map
-cell, gave similar colour scores for all materials (0.79 KSSL, 0.41 ICRAF-ISRIC) and for clay (0.11).
-That check is not in this repository.
+cell, gave 0.79 (KSSL) and 0.41 (ICRAF-ISRIC) for carbon in all materials, 0.11 for clay and 0.18
+for pH, so pH may hold slightly more than the table shows. That check is not in this repository.
 
 ## Data and licences
 
 - Only rows whose sample and scan are both marked CC-BY are read: 23,647 samples from the
-  Kellogg Soil Survey Laboratory (KSSL) and the ICRAF-ISRIC library. The 40,764 LUCAS rows carry a JRC
+  Kellogg Soil Survey Laboratory (KSSL; its scans here come from the USDA Rapid Carbon Assessment)
+  and the ICRAF-ISRIC library. The 40,764 LUCAS rows carry a JRC
   licence agreement and are refused.
 - The files are not copied into this repository. Clay and pH are scored on ICRAF-ISRIC only, because too
   few KSSL rows in these files have them.
