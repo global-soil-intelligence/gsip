@@ -7,7 +7,7 @@
 
 The Global Soil Intelligence Project (GSIP) is an open citizen-science project stewarded by
 **Viridis North LLC**, a Montana company. These terms are between you and Viridis North LLC ("we").
-Contact: <justin@viridisconservation.com>. Postal address: **[owner input]**.
+Contact: <justin@viridisconservation.com>. Postal address: Viridis North LLC, PO Box 285, Columbia Falls, Montana 59912, USA.
 
 ## 2. What GSIP is, and is not
 

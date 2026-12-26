@@ -19,7 +19,7 @@
 ## Proposed choices for the invited pilot (WP-COLLECT-5, WP-COLLECT-5B)
 
 On 14 November 2026 Justin asked for the open points to be filled in. The documents now carry a
-proposed choice at each point, except the postal address, which only Justin can supply. The proposals
+proposed choice at each point. The proposals
 were prepared by an agent, are not legal advice, and are not in force. No choice or effective
 notice is inferred from removing the outside-counsel prerequisite. Justin adopts them, changes
 them, or takes advice first.
@@ -39,7 +39,7 @@ not checked here.
 
 | Point                       | Proposed choice                                                                                                                                                              | Basis and what is still needed                                                                                                                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Controller and contact      | Viridis North LLC, the Montana company, as steward and controller. Contact: justin@viridisconservation.com                                                                   | Justin confirmed the company on 25 December 2026. The mailbox is his published Viridis address, filled in by an agent for him to confirm. **Owner input:** a postal address                                    |
+| Controller and contact      | Viridis North LLC, the Montana company, as steward and controller. Contact: justin@viridisconservation.com; PO Box 285, Columbia Falls, Montana 59912                        | Justin confirmed the company and approved the postal address on 25 December 2026. The mailbox is his published Viridis address                                                                                 |
 | Audience and minimum age    | Invited adults aged 18 or over who live in the United States; no anonymous accounts; no classroom contributions                                                              | The invited mode already asks contributors to confirm they are at least 18. The organizer confirms residence; the app does not ask                                                                             |
 | EU or UK representative     | None appointed; decide again before offering GSIP there                                                                                                                      | Follows from a United States-only pilot                                                                                                                                                                        |
 | Lawful bases                | The draft table, unchanged                                                                                                                                                   | No reason found to change it                                                                                                                                                                                   |

@@ -6,7 +6,7 @@
 ## Who is responsible
 
 **Viridis North LLC**, a Montana company, stewards GSIP. It is the controller of the personal data
-described here and is "we" in this notice. Privacy contact: <justin@viridisconservation.com>. Postal address: **[owner input]**. The invited pilot is offered only to adults who live in the United
+described here and is "we" in this notice. Privacy contact: <justin@viridisconservation.com>. Postal address: Viridis North LLC, PO Box 285, Columbia Falls, Montana 59912, USA. The invited pilot is offered only to adults who live in the United
 States, so no representative in the European Union or the United Kingdom is appointed. That must
 be decided again before GSIP is offered to people there.
 
