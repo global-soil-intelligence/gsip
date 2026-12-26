@@ -15,7 +15,7 @@ export const RELATED_PROJECTS = [
     href: 'https://viridisconservation.com/ecosystem',
   },
 ] as const
-export const STEWARDSHIP_LINE = 'GSIP is stewarded by Viridis LLC.'
+export const STEWARDSHIP_LINE = 'GSIP is stewarded by Viridis North LLC.'
 const captureLive = import.meta.env.VITE_CAPTURE_LIVE === 'true'
 const datasetUrl = import.meta.env.VITE_DATASET_URL?.trim()
 // The deployed gsip-public function (WP-AGENT-1). Unset until it is live, so the site never
@@ -1070,7 +1070,7 @@ function AboutPage() {
         <section className="interior-section maintainer-block">
           <div>
             <p className="eyebrow">Open-source stewardship</p>
-            <h2>Built by Viridis LLC with the work visible in public.</h2>
+            <h2>Built by Viridis North LLC with the work visible in public.</h2>
           </div>
           <div>
             <p>

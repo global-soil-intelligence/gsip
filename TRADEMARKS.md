@@ -4,7 +4,7 @@ The GSIP licenses cover the code (MIT), the database and structured data (ODbL 1
 
 ## The marks
 
-Viridis LLC claims trademark rights in:
+Viridis North LLC claims trademark rights in:
 
 - **Global Soil Intelligence** and **GSIP**, the project names;
 - the GSIP logo and the reference-card design as a source identifier;
@@ -28,7 +28,7 @@ These marks are unregistered unless this file says otherwise.
 
 ## GSIP Verified
 
-Only Viridis LLC, or a party it licenses in writing, may award or display **GSIP Verified**. The criteria and the list of licensed parties will be published in this repository before the mark is first used. Using the mark without a license misleads contributors and customers about what has been checked.
+Only Viridis North LLC, or a party it licenses in writing, may award or display **GSIP Verified**. The criteria and the list of licensed parties will be published in this repository before the mark is first used. Using the mark without a license misleads contributors and customers about what has been checked.
 
 ## Requests
 
