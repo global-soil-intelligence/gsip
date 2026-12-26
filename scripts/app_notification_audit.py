@@ -1994,15 +1994,15 @@ def tree_evidence(root: Path, allowed: Path) -> dict[str, Any]:
 # Reviewed existing selected remote source dependencies, exact public tag evidence.
 ION_PACKAGES: dict[str, dict[str, Any]] = {
     "ion-ios-camera": {
-        "version": "2.0.0",
-        "revision": "00c3dfdd6267f80db299d9c5a0bad522156b6cbc",
+        "version": "2.0.2",
+        "revision": "ad80650aee77e08b5f14e711f7a281d3fb8421b5",
         "manifest_sha256": "9c996d5e3d272926b9ca7375db032769554479b39088f3c6261a9b6db3f0e398",
         "license_sha256": "731d2fac39f3d6dc79c04f9a7d2e59c2999caa0dd1dbcf295f9c0e922580dacc",
-        "archive_sha256": "973aa971e499abe35869c939dddb31ebec2c11b1e646cda3c2eb3fe95329b322",
-        "source_tree_sha256": "ee2d399fea29b2136b17f6183fe7fb4afd528f71f193e40a78b1f34c233fd3bf",
-        "source_bytes": 522080,
-        "source_file_count": 110,
-        "archive_bytes": 273170,
+        "archive_sha256": "868f7362b65e2a491cd5aec1ec72aa1b018320cc08fc977390655c4ad578fbbd",
+        "source_tree_sha256": "edfc28955da40d6567552b76338af91417233c9c96590a6742f130bb8cd2d20f",
+        "source_bytes": 548452,
+        "source_file_count": 109,
+        "archive_bytes": 278271,
         "test_dependencies": [
             {"location": "https://github.com/Quick/Nimble.git", "minimum_version": "13.0.0"},
             {"location": "https://github.com/Quick/Quick.git", "minimum_version": "7.0.0"},
