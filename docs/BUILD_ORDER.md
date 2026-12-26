@@ -681,6 +681,17 @@ Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source
 
 **LIB-5 assumptions and unresolved choices:** this proposal treats private peer sharing as a new unapproved purpose; known lineage identity as weaker than verified physical pairing; recipient handles as weaker than anonymity; and size/quota/retry values as provisional. Recommended rollout is owner-enrolled peers and explicit recipient opt-in, with same-owner aliases only and real sharing held until consent/privacy/credential decisions are approved. Released-data-only tools may remain public anonymous consumers; they are not evidence that private federation exists. Code and data licenses remain unchanged, no new default service/dependency is selected, and no program collects real samples or trains/publishes automatically.
 
+**WP-SEC-3: Third dependency security remediation**
+
+Branch: `wp-sec-3-dependency-remediation`. Scope: the three app `package.json` files, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `pyproject.toml`, `uv.lock`, `tests/test_dependency_pins.py`, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md), the `pnpm-lock.yaml` and `apps/capture-pwa/package.json` bindings in `docs/ios-native-scope.json` with their note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. Moves vite, cross-spawn, tar, terser, semver, parse5, pypdf and filelock to patched releases. Replaces Dependabot #130, #127 and #126. One override is added: Capacitor CLI resolves tar 8. No release-age exemption, no application source change, no production action. Glob, minimatch and pillow advisories without a compatible fix stay open with reasons recorded.
+
+Acceptance:
+
+- [ ] The npm lockfile changes only the listed packages and what they bring; a frozen install passes the supply-chain check with no new exclusion.
+- [ ] A test fails if the apps' vite pins differ or if a patched package falls back below its fixed version.
+- [ ] Lint, type checks, all tests, the build and both size budgets pass; native CI builds both platforms with tar 8 unpacking the Capacitor templates.
+- [ ] The remediation note lists licence, release date and reason for each update, and each advisory left open with why; dependency-alert state is read back after merge.
+
 **WP-APP-2B-CAMERA: Review the iOS camera library 2.0.2 selection**
 
 Branch: `wp-app-2b-camera-2-0-2`. Scope: the `ion-ios-camera` entry in `scripts/app_notification_audit.py`, its review note in [APP_NOTIFICATION_NATIVE_AUDIT.md](APP_NOTIFICATION_NATIVE_AUDIT.md), that script's binding in `docs/ios-native-scope.json` with its note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. No audit rule, application source, permission or production change. Justin approved the review and update on 2026-12-26.

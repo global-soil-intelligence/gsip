@@ -90,3 +90,64 @@ No production deployment, dependency-alert dismissal or security check waiver fo
 package. The Edge Functions on the hosted service keep running whatever was last deployed until
 a separately approved deployment. Read back alert state after merging rather than infer it from
 a successful install.
+
+# WP-SEC-3 dependency remediation
+
+Security updates to existing dependencies. No new capability or service is added.
+
+| Package     | Was             | Now             | License       | Why                                                                                                                                                            | Released   |
+| ----------- | --------------- | --------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| vite        | 8.3.3           | 8.3.7           | MIT           | [GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) (critical): remote code execution through a network-exposed development server        | 2026-11-09 |
+| cross-spawn | 7.0.6           | 7.1.2           | MIT           | [GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) (critical) and two high: command injection on Windows                                 | 2026-11-29 |
+| tar         | 7.5.22          | 8.0.2           | BlueOak-1.0.0 | 23 advisories, 22 of them high, including [GHSA-4pf9-5fpx-xmr6](https://github.com/advisories/GHSA-4pf9-5fpx-xmr6): links that escape the extraction directory | 2026-11-28 |
+| parse5      | 8.0.1           | 8.1.1           | MIT           | [GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84) (high), reported by `pnpm audit`; tests only, through jsdom                           | 2026-11-07 |
+| pypdf       | 6.21.4          | 7.4.2           | BSD-3-Clause  | [GHSA-vxwm-8m4v-3m2w](https://github.com/advisories/GHSA-vxwm-8m4v-3m2w) (high): memory exhaustion; tests only                                                 | 2026-12-19 |
+| filelock    | 4.2.1           | 4.3.0           | MIT           | 30 advisories, low and medium                                                                                                                                  | 2026-11-22 |
+| terser      | 5.51.2          | 5.51.4          | BSD-2-Clause  | [GHSA-6jpm-p5cq-9q44](https://github.com/advisories/GHSA-6jpm-p5cq-9q44) (medium)                                                                              | 2026-11-20 |
+| semver      | 6.3.1 and 7.8.5 | 6.3.2 and 7.8.6 | ISC           | [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6) (medium)                                                                              | 2026-11-02 |
+| glob        | 13.0.6          | 13.0.7          | BlueOak-1.0.0 | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) (medium), for the Capacitor CLI copy only                                             | 2026-11-06 |
+
+Registry metadata was read on 2026-12-25.
+
+- **tar** is used by the Capacitor CLI to unpack its own bundled templates when a native project is
+  created. The locked CLI, 8.5.2, declares tar 7, and most of the advisories are fixed only in tar 8,
+  so `pnpm-workspace.yaml` gains one override limited to that parent. The CLI declares tar 8 itself
+  from 8.7.1 on the 8.x line and from 9.2.0 on the 9.x line (9.0.0 and 9.1.1 still declare tar 7).
+  Remove the override when the CLI moves to one of those.
+- **vite** brings rolldown 1.2.19, postcss 8.5.33 and rolldown's WebAssembly fallback, listed
+  below. postcss stays at 8.5.33 because 8.5.35 declares `source-map-js ^1.3.0`, outside the
+  repository's existing 1.2.2 override. **parse5** brings entities 9.0.0.
+- **pypdf** crosses a major version. Only two test files use it, to read back generated cards.
+
+Unpacked sizes in bytes: vite 8.3.7 2,377,792, cross-spawn 7.1.2 23,410, tar 8.0.2 3,148,468, parse5 8.1.1 387,231, terser 5.51.4 2,355,190, semver 6.3.2 74,173, semver 7.8.6 118,657, glob 13.0.7 1,607,352, postcss 8.5.33 221,284. Python
+wheels: pypdf 441,183 and filelock 244,553. These are package sizes, not measured app growth.
+
+## New optional packages
+
+rolldown 1.2.19 adds its WebAssembly fallback to the lockfile. These packages are optional, for
+platforms with no native rolldown build, and all are MIT licensed. The two `@emnapi` packages at
+2.0.0-beta.2 are prereleases that rolldown's own binding pins exactly; they were not chosen here.
+
+| Package                       | Version      | Unpacked size    |
+| ----------------------------- | ------------ | ---------------- |
+| @rolldown/binding-wasm32-wasi | 1.2.19       | 12,362,210 bytes |
+| @emnapi/core                  | 2.0.0-beta.2 | 948,301 bytes    |
+| @emnapi/runtime               | 2.0.0-beta.2 | 312,178 bytes    |
+| @emnapi/wasi-threads          | 2.2.0        | 55,330 bytes     |
+| @napi-rs/wasm-runtime         | 1.2.6        | 763,319 bytes    |
+| @tybys/wasm-util              | 0.10.5       | 830,847 bytes    |
+
+Dependabot #130 changes one manifest without the lockfile, so its frozen install fails. #127
+refreshes many unrelated packages. This package replaces both, and #126.
+
+## Advisories left open, and why
+
+| Package   | Advisory                                                                                                                                                       | Why it stays                                                                                                                          |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| minimatch | [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4) (medium) | Fixed only in major 11. The locked 10.2.6 comes from the lint tooling and from both glob copies, which declare `^10`.                 |
+| glob      | [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and [GHSA-qxr8-q827-836c](https://github.com/advisories/GHSA-qxr8-q827-836c) (medium) | workbox-build declares `^11.0.1`, which has no fix. The Capacitor CLI copy is at 13.0.7; the second advisory is fixed only in 14.0.6. |
+| pillow    | [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) (medium)                                                                              | No patched release exists.                                                                                                            |
+
+The minimatch and glob copies are reached only through build and lint tooling run on repository
+input. No production deployment, dependency-alert dismissal or security check waiver follows from
+this package.
