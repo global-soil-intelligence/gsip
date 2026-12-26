@@ -1,6 +1,7 @@
 import {
   type ChangeEvent,
   type KeyboardEvent,
+  type MouseEvent,
   type PointerEvent,
   useEffect,
   useRef,
@@ -40,13 +41,15 @@ export const FIXES: Record<Reason, string> = {
   too_dark: 'The photo is too dark. Move both soils into even daylight.',
 }
 
+/** One photo and its own pixels, so an answer can never mix two photos. */
 interface Photo {
   height: number
+  pixels: ImageData
   url: string
   width: number
 }
 
-async function readPhoto(file: File, canvas: HTMLCanvasElement) {
+async function readPhoto(file: File): Promise<Photo> {
   const url = URL.createObjectURL(file)
   try {
     const image = new Image()
@@ -58,35 +61,44 @@ async function readPhoto(file: File, canvas: HTMLCanvasElement) {
     )
     const width = Math.round(image.naturalWidth * scale)
     const height = Math.round(image.naturalHeight * scale)
-    const context = canvas.getContext('2d', { willReadFrequently: true })
-    if (!context || !width || !height) throw new Error('unreadable photo')
+    const canvas = document.createElement('canvas')
     canvas.width = width
     canvas.height = height
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    if (!context || !width || !height) throw new Error('unreadable photo')
     context.imageSmoothingQuality = 'high'
     context.drawImage(image, 0, 0, width, height)
-    return { height, url, width }
+    const pixels = context.getImageData(0, 0, width, height)
+    return { height, pixels, url, width }
   } catch (error) {
     URL.revokeObjectURL(url)
     throw error
   }
 }
 
+const radiusOf = (photo: Photo, size: Size) =>
+  Math.min(photo.width, photo.height) * SIZES[size]
+
 const middle = (photo: Photo): [Spot, Spot] => [
   { x: photo.width * 0.27, y: photo.height / 2 },
   { x: photo.width * 0.73, y: photo.height / 2 },
 ]
 
+const percent = (value: number, whole: number) =>
+  `${Math.round((value / whole) * 100)}%`
+
 export function CompareTool() {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const latest = useRef(0)
-  const dragging = useRef<Side | null>(null)
+  const drag = useRef<{ dx: number; dy: number; side: Side } | null>(null)
   const [photo, setPhoto] = useState<Photo | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [status, setStatus] = useState<'' | 'opening' | 'failed'>('')
   const [spots, setSpots] = useState<[Spot, Spot] | null>(null)
   const [size, setSize] = useState<Size>('medium')
   const [dry, setDry] = useState(false)
   const [sameLight, setSameLight] = useState(false)
   const [result, setResult] = useState<Comparison | null>(null)
+  const [moved, setMoved] = useState('')
 
   useEffect(
     () => () => {
@@ -95,59 +107,82 @@ export function CompareTool() {
     [photo],
   )
 
-  const radius = photo ? Math.min(photo.width, photo.height) * SIZES[size] : 0
+  const radius = photo ? radiusOf(photo, size) : 0
 
   async function choose(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
     // Picking the same photo again must count as a change.
     event.target.value = ''
-    if (!file || !canvas.current) return
+    if (!file) return
     const turn = (latest.current += 1)
+    // Everything below step 1 belongs to one photo, so it all goes before the next one opens.
+    setPhoto(null)
+    setSpots(null)
     setResult(null)
-    setFailed(false)
-    // These are about the soils in one photo, so a new photo asks again.
     setDry(false)
     setSameLight(false)
+    setMoved('')
+    setStatus('opening')
     try {
-      const next = await readPhoto(file, canvas.current)
+      const next = await readPhoto(file)
       if (turn !== latest.current) {
         URL.revokeObjectURL(next.url)
         return
       }
       setPhoto(next)
       setSpots(middle(next))
+      setStatus('')
     } catch {
-      if (turn !== latest.current) return
-      setPhoto(null)
-      setSpots(null)
-      setFailed(true)
+      if (turn === latest.current) setStatus('failed')
     }
   }
 
-  function place(side: Side, x: number, y: number) {
-    if (!photo) return
-    const inside = (value: number, limit: number) =>
-      Math.min(limit - radius, Math.max(radius, value))
-    const spot = { x: inside(x, photo.width), y: inside(y, photo.height) }
+  function inside(on: Photo, spot: Spot, reach: number): Spot {
+    const within = (value: number, limit: number) =>
+      Math.min(limit - reach, Math.max(reach, value))
+    return { x: within(spot.x, on.width), y: within(spot.y, on.height) }
+  }
+
+  function place(side: Side, to: Spot): Spot | null {
+    if (!photo) return null
+    const spot = inside(photo, to, radius)
     setResult(null)
     setSpots((now) =>
       now ? (side === 0 ? [spot, now[1]] : [now[0], spot]) : now,
     )
+    return spot
   }
 
-  function pointer(event: PointerEvent<HTMLDivElement>) {
-    if (!photo || !spots) return
-    const box = event.currentTarget.getBoundingClientRect()
-    if (!box.width || !box.height) return
-    const x = ((event.clientX - box.left) / box.width) * photo.width
-    const y = ((event.clientY - box.top) / box.height) * photo.height
-    if (event.type === 'pointerdown') {
-      // The nearer circle comes to the finger.
-      const [a, b] = spots.map((spot) => Math.hypot(spot.x - x, spot.y - y))
-      dragging.current = (a ?? 0) <= (b ?? 0) ? 0 : 1
-      event.currentTarget.setPointerCapture?.(event.pointerId)
+  /** Where a pointer is, in photo pixels. */
+  function locate(event: { clientX: number; clientY: number }): Spot | null {
+    const box = frame.current?.getBoundingClientRect()
+    if (!photo || !box?.width || !box.height) return null
+    return {
+      x: ((event.clientX - box.left) / box.width) * photo.width,
+      y: ((event.clientY - box.top) / box.height) * photo.height,
     }
-    if (dragging.current !== null) place(dragging.current, x, y)
+  }
+
+  /** A tap on the photo brings the nearer circle. A swipe still scrolls the page. */
+  function tap(event: MouseEvent<HTMLDivElement>) {
+    const at = locate(event)
+    if (!at || !spots) return
+    const [a, b] = spots.map((spot) => Math.hypot(spot.x - at.x, spot.y - at.y))
+    place((a ?? 0) <= (b ?? 0) ? 0 : 1, at)
+  }
+
+  function grab(event: PointerEvent<HTMLButtonElement>, side: Side) {
+    const at = locate(event)
+    if (!at || !spots || !event.isPrimary || event.button !== 0) return
+    drag.current = { dx: spots[side].x - at.x, dy: spots[side].y - at.y, side }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  function pull(event: PointerEvent<HTMLButtonElement>) {
+    const at = locate(event)
+    const held = drag.current
+    if (at && held && event.isPrimary)
+      place(held.side, { x: at.x + held.dx, y: at.y + held.dy })
   }
 
   function nudge(event: KeyboardEvent<HTMLButtonElement>, side: Side) {
@@ -160,34 +195,36 @@ export function CompareTool() {
     const move = moves[event.key]
     if (!move || !photo || !spots) return
     event.preventDefault()
-    const step = Math.max(photo.width, photo.height) * 0.02
-    place(side, spots[side].x + move[0] * step, spots[side].y + move[1] * step)
+    const step =
+      Math.max(photo.width, photo.height) * (event.shiftKey ? 0.005 : 0.02)
+    const spot = place(side, {
+      x: spots[side].x + move[0] * step,
+      y: spots[side].y + move[1] * step,
+    })
+    if (spot)
+      setMoved(
+        `Circle ${NAMES[side]}: ${percent(spot.x, photo.width)} across, ${percent(spot.y, photo.height)} down`,
+      )
   }
 
   function resize(next: Size) {
     if (!photo || !spots) return
-    const wide = Math.min(photo.width, photo.height) * SIZES[next]
-    const inside = (spot: Spot): Spot => ({
-      x: Math.min(photo.width - wide, Math.max(wide, spot.x)),
-      y: Math.min(photo.height - wide, Math.max(wide, spot.y)),
-    })
+    const reach = radiusOf(photo, next)
     setResult(null)
     setSize(next)
-    setSpots([inside(spots[0]), inside(spots[1])])
+    setSpots([inside(photo, spots[0], reach), inside(photo, spots[1], reach)])
   }
 
   function compare() {
-    const context = canvas.current?.getContext('2d')
-    if (!photo || !spots || !context || !dry || !sameLight) return
+    if (!photo || !spots || !dry || !sameLight) return
     if (circlesOverlap(spots[0], spots[1], radius)) {
       setResult({ lightnessGap: null, reason: 'overlap', verdict: 'retake' })
       return
     }
-    const pixels = context.getImageData(0, 0, photo.width, photo.height)
     setResult(
       compareSoils(
-        cutCircle(pixels, spots[0], radius),
-        cutCircle(pixels, spots[1], radius),
+        cutCircle(photo.pixels, spots[0], radius),
+        cutCircle(photo.pixels, spots[1], radius),
         dry,
       ),
     )
@@ -211,36 +248,39 @@ export function CompareTool() {
           <input accept="image/*" onChange={choose} type="file" />
         </label>
         <p className="compare-private">
-          Your photo stays on your phone. Nothing is uploaded or saved.
+          Your photo stays on your phone. This page does not upload or save it.
         </p>
-        {failed ? (
-          <p role="alert">
-            That file could not be opened as a photo. Try another.
-          </p>
-        ) : null}
+        <div aria-live="polite">
+          {status === 'opening' ? <p>Opening your photo…</p> : null}
+          {status === 'failed' ? (
+            <p>
+              That file could not be opened as a photo. Take a new photo here,
+              or try a JPEG.
+            </p>
+          ) : null}
+        </div>
       </div>
-
-      <canvas aria-hidden="true" hidden ref={canvas} />
 
       {photo && spots ? (
         <>
           <div className="compare-step">
             <h2>2. Put a circle on each soil</h2>
-            <p>Tap or drag. Avoid stones, roots, plants and shadows.</p>
-            <div
-              className="compare-photo"
-              onPointerCancel={() => (dragging.current = null)}
-              onPointerDown={pointer}
-              onPointerMove={pointer}
-              onPointerUp={() => (dragging.current = null)}
-            >
+            <p>
+              Tap a soil or drag a circle. Avoid stones, roots, plants and
+              shadows.
+            </p>
+            <div className="compare-photo" onClick={tap} ref={frame}>
               <img alt="Your two soils" draggable={false} src={photo.url} />
               {([0, 1] as const).map((side) => (
                 <button
                   aria-label={`Circle ${NAMES[side]}. Move it with the arrow keys.`}
                   className="compare-spot"
                   key={side}
+                  onClick={(event) => event.stopPropagation()}
                   onKeyDown={(event) => nudge(event, side)}
+                  onLostPointerCapture={() => (drag.current = null)}
+                  onPointerDown={(event) => grab(event, side)}
+                  onPointerMove={pull}
                   style={{
                     height: `${((radius * 2) / photo.height) * 100}%`,
                     left: `${(spots[side].x / photo.width) * 100}%`,
@@ -253,6 +293,9 @@ export function CompareTool() {
                 </button>
               ))}
             </div>
+            <p aria-live="polite" className="compare-moved">
+              {moved}
+            </p>
             <fieldset className="compare-size">
               <legend>Circle size</legend>
               {(Object.keys(SIZES) as Size[]).map((name) => (
@@ -311,7 +354,11 @@ export function CompareTool() {
             <p className="compare-answer">{ANSWERS[result.verdict]}</p>
             {result.reason ? <p>{FIXES[result.reason]}</p> : null}
             {result.verdict === 'too_close' ? (
-              <p>Their colours are too alike to say.</p>
+              <p>
+                Their colours are too alike to say. This is an estimate from
+                colour, checked only on dried soils from Brazil. Soils
+                photographed outdoors have not been checked yet.
+              </p>
             ) : null}
             {result.verdict === 'first' || result.verdict === 'second' ? (
               <p>

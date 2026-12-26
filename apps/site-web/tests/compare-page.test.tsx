@@ -24,7 +24,7 @@ describe('compare page (SPEC §19)', () => {
       'on soils photographed outdoors',
       'Damp soil and dark minerals can fool it',
       'is not a laboratory result',
-      'Nothing is uploaded or saved',
+      'This page does not upload or save it',
     ])
       expect(text).toContain(limit)
     expect(screen.queryByRole('button', { name: 'Compare' })).toBeNull()

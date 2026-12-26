@@ -305,11 +305,11 @@ function HomePage() {
               phone-photo side. A phone photo is not a spectrum.
             </p>
             <div className="button-row">
-              <a className="button button-primary" href="./compare/">
-                Compare two soils
-              </a>
-              <a className="button button-secondary" href={repository}>
+              <a className="button button-primary" href={repository}>
                 Build with GSIP
+              </a>
+              <a className="button button-secondary" href="./compare/">
+                Compare two soils
               </a>
               <a
                 className="button button-secondary"

@@ -1428,16 +1428,15 @@ p {
   position: relative;
   width: fit-content;
   max-width: 100%;
-  margin-bottom: 16px;
-  overflow: hidden;
-  border-radius: 14px;
+  margin: 34px 0 16px;
   cursor: crosshair;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
 }
 
 .compare-photo img {
   max-height: 70svh;
+  border-radius: 14px;
 }
 
 .compare-spot {
@@ -1452,18 +1451,37 @@ p {
     0 0 0 2px var(--deep),
     inset 0 0 0 2px var(--deep);
   cursor: grab;
+  touch-action: none;
   transform: translate(-50%, -50%);
 }
 
+/* A small circle is still easy to catch with a finger. */
+.compare-spot::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  border-radius: 50%;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+/* Above the circle, so the soil being read stays visible. */
 .compare-spot span {
-  align-self: start;
+  position: absolute;
+  bottom: calc(100% + 4px);
   padding: 2px 9px;
   border-radius: 999px;
   background: var(--deep);
   color: #fff;
   font-weight: 750;
-  /* On the rim, so the soil being read stays visible. */
-  transform: translateY(-60%);
+}
+
+.compare-moved {
+  min-height: 1.65em;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
 }
 
 .compare-size {
