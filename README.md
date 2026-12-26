@@ -51,6 +51,11 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
   It was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
   proposal and is not yet adopted by the owner. No soil-property estimator is built or approved;
   `ml/` holds only a synthetic reconstruction demo.
+- **What colour alone can say.** On open laboratory spectra from the Open Soil Spectral Library,
+  simulated colour explained about 39 % of the variation in organic carbon in mineral soil, and
+  about a tenth for clay and pH. No photograph was used, and field photos will usually do worse.
+  See the [colour benchmark](docs/COLOUR_BENCHMARK.md) and the
+  [open projects GSIP builds on](docs/UPSTREAM_PROJECTS.md).
 - **Reference cards.** Photo checks find either card, hide it from the soil checks and, when
   exactly one card can be read, fit a per-photo colour normalisation
   ([#113](https://github.com/global-soil-intelligence/gsip/pull/113)). That normalisation is for
