@@ -116,6 +116,7 @@ export function CompareTool() {
     if (!file) return
     const turn = (latest.current += 1)
     // Everything below step 1 belongs to one photo, so it all goes before the next one opens.
+    drag.current = null
     setPhoto(null)
     setSpots(null)
     setResult(null)
@@ -147,6 +148,7 @@ export function CompareTool() {
     if (!photo) return null
     const spot = inside(photo, to, radius)
     setResult(null)
+    setMoved('')
     setSpots((now) =>
       now ? (side === 0 ? [spot, now[1]] : [now[0], spot]) : now,
     )
@@ -211,6 +213,7 @@ export function CompareTool() {
     if (!photo || !spots) return
     const reach = radiusOf(photo, next)
     setResult(null)
+    setMoved('')
     setSize(next)
     setSpots([inside(photo, spots[0], reach), inside(photo, spots[1], reach)])
   }

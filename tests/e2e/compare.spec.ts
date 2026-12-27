@@ -248,20 +248,51 @@ test('an answer never outlives the photo or the statements it rests on', async (
   await expect(named).toHaveCount(0)
 })
 
-test('reads exactly the soil inside each circle', async ({ page }) => {
+for (const [name, centre] of [
+  ['A', 216],
+  ['B', 584],
+] as const)
+  test(`reads exactly the soil inside circle ${name}`, async ({ page }) => {
+    await page.goto('/gsip/compare/')
+    // A dark disc just larger than the circle, on soil as pale as the rest.
+    const disc = (x: number, y: number) => Math.hypot(x - centre, y - 300) < 67
+    await choose(
+      page,
+      paint((x, y) => (disc(x, y) ? DARK : PALE)),
+    )
+    await confirm(page)
+    await expect(
+      answer(page).getByText(`Soil ${name} looks richer`),
+    ).toBeVisible()
+    // The large circle takes in mostly pale soil.
+    await page.getByLabel('large').check()
+    await page.getByRole('button', { name: 'Compare', exact: true }).click()
+    await expect(answer(page).getByText('Too close to call.')).toBeVisible()
+  })
+
+test('a slow broken file says nothing about the photo after it', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode
+    HTMLImageElement.prototype.decode = async function () {
+      try {
+        await decode.call(this)
+      } catch (error) {
+        await new Promise((done) => setTimeout(done, 1500))
+        throw error
+      }
+    }
+  })
   await page.goto('/gsip/compare/')
-  // A dark disc just larger than circle A, on soil as pale as the rest.
-  const disc = (x: number, y: number) => Math.hypot(x - 216, y - 300) < 67
-  await choose(
-    page,
-    paint((x, y) => (disc(x, y) ? DARK : PALE)),
-  )
-  await confirm(page)
-  await expect(answer(page).getByText(/^Soil A looks richer/)).toBeVisible()
-  // The large circle takes in mostly pale soil.
-  await page.getByLabel('large').check()
-  await page.getByRole('button', { name: 'Compare', exact: true }).click()
-  await expect(answer(page).getByText('Too close to call.')).toBeVisible()
+  await page.getByLabel(/photo$/).setInputFiles({
+    buffer: Buffer.from('not a photo'),
+    mimeType: 'image/png',
+    name: 'broken.png',
+  })
+  await choose(page, photo(DARK, PALE))
+  await page.waitForTimeout(1800)
+  await expect(page.getByText(/could not be opened/)).toHaveCount(0)
 })
 
 test('circles follow a drag, stop on release and stay on the photo', async ({
@@ -295,6 +326,10 @@ test('circles follow a drag, stop on release and stay on the photo', async ({
     ]
     expect(inner.x).toBeGreaterThanOrEqual(outer.x - 1)
     expect(inner.y).toBeGreaterThanOrEqual(outer.y - 1)
+    expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width + 1)
+    expect(inner.y + inner.height).toBeLessThanOrEqual(
+      outer.y + outer.height + 1,
+    )
   }
   await page.getByLabel('small').check()
   await circle.focus()
@@ -304,6 +339,17 @@ test('circles follow a drag, stop on release and stay on the photo', async ({
   }
   await contained()
   await expect(page.getByText(/^Circle A: \d+% across/)).toBeVisible()
+  await page.getByLabel('large').check()
+  await contained()
+  // The spoken position goes once it is out of date.
+  await expect(page.getByText(/^Circle A: /)).toHaveCount(0)
+  await page.getByLabel('small').check()
+  await circle.focus()
+  for (let step = 0; step < 60; step += 1) {
+    await page.keyboard.press('ArrowRight')
+    await page.keyboard.press('ArrowDown')
+  }
+  await contained()
   await page.getByLabel('large').check()
   await contained()
 })
