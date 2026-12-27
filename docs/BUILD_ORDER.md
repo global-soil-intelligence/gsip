@@ -755,6 +755,15 @@ Acceptance criteria:
 - [ ] The page reads without JavaScript, passes the accessibility checks and stays inside the site budget.
 - [ ] Lint, types, unit and end-to-end tests and independent review pass. Deployment waits for Justin's go.
 
+**WP-SITE-1N: Share picture matches the headline**
+Branch: `wp-site-1n-share-image`. The picture shown when someone shares the site still read "An open soil spectral
+library." It now carries the headline chosen in WP-SITE-1L. Same background, headline set in Source Serif 4 (OFL-1.1, not bundled), 1200 by 630, and a new name so that caches fetch it again.
+
+Acceptance criteria:
+
+- [ ] Every page names the new picture, and its alt text says what the picture says.
+- [ ] Lint, tests, build, site budget and independent review pass. Deployment waits for Justin's go.
+
 **WP-LIB-5C: Scoped peer authority and transport — owner-policy hold**
 
 Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source/physical-reference verification in LIB-6 where claimed, approved legal/private-sharing purpose, peer admission, exact credential/cleanup lifecycle and the SPEC §16.13 choices. Its architecture detail and real-source implementation require a subsequent reviewed amendment after those choices; do not fill the gaps with an invented token or trust scheme.

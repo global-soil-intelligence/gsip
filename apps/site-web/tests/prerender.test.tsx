@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { act } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { hydrateRoot, type Root } from 'react-dom/client'
@@ -30,6 +31,20 @@ describe('prerendered pages (WP-AGENT-1)', () => {
     expect([...PAGES].sort()).toEqual(
       ['about', 'card', 'compare', 'data', 'home', 'methods'].sort(),
     )
+  })
+
+  it.each(PAGES)('%s offers a share picture that exists', (page) => {
+    const html = readFileSync(
+      page === 'home' ? 'index.html' : `${page}/index.html`,
+      'utf8',
+    )
+    const image = /property="og:image"\s+content="[^"]*\/([^"/]+)"/.exec(
+      html,
+    )?.[1]
+    expect(image).toBe('og-phone-photos.png')
+    expect(existsSync(`public/${image}`)).toBe(true)
+    const alt = /property="og:image:alt"\s+content="([^"]*)"/.exec(html)?.[1]
+    expect(alt).toBe(`${headline('home')} Open source, in development.`)
   })
 
   it.each(PAGES)('%s shows its headline without JavaScript', (page) => {
