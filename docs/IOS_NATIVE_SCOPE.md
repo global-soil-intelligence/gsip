@@ -163,6 +163,12 @@ prototype nor proves native build or device compatibility. Native execution, phy
 backup acceptance, implementation exceptions, production, capture and library activation keep
 their separate approval and evidence gates.
 
+**Dependency binding maintenance (2026-12-26):** WP-SEC-4 takes the December minor and patch updates
+([DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md)). The snapshot refreshes only the
+`pnpm-lock.yaml` and `apps/capture-pwa/package.json` bindings to those exact bytes. Every Capacitor and
+native package pin, the file, import and API scope, owner policy, prohibited operations and
+`document_grants_implementation:false` are unchanged. This grants no native implementation.
+
 **Security dependency binding maintenance (2026-12-25):** WP-SEC-3 moves vite, tar, cross-spawn and
 other vulnerable packages to patched releases
 ([DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md)). The snapshot refreshes only the

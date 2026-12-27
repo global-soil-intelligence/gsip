@@ -27,7 +27,16 @@ updates:
         applies-to: security-updates
         patterns:
           - '*'
+      # Native code changes with these, so they get their own review and never hold up the rest.
+      capacitor:
+        patterns:
+          - '@capacitor/*'
+        update-types:
+          - minor
+          - patch
       minor-and-patch:
+        exclude-patterns:
+          - '@capacitor/*'
         update-types:
           - minor
           - patch
