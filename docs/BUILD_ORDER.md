@@ -757,7 +757,7 @@ Acceptance criteria:
 
 **WP-SITE-1N: Share picture matches the headline**
 Branch: `wp-site-1n-share-image`. The picture shown when someone shares the site still read "An open soil spectral
-library." It now carries the headline chosen in WP-SITE-1L. Same artwork, new name so that caches fetch it again.
+library." It now carries the headline chosen in WP-SITE-1L. Same background, headline set in Source Serif 4 (OFL-1.1, not bundled), 1200 by 630, and a new name so that caches fetch it again.
 
 Acceptance criteria:
 

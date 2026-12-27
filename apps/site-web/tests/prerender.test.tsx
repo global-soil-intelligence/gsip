@@ -43,7 +43,8 @@ describe('prerendered pages (WP-AGENT-1)', () => {
     )?.[1]
     expect(image).toBe('og-phone-photos.png')
     expect(existsSync(`public/${image}`)).toBe(true)
-    expect(html).toContain(headline('home'))
+    const alt = /property="og:image:alt"\s+content="([^"]*)"/.exec(html)?.[1]
+    expect(alt).toBe(`${headline('home')} Open source, in development.`)
   })
 
   it.each(PAGES)('%s shows its headline without JavaScript', (page) => {
