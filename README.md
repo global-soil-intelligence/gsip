@@ -50,7 +50,7 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
   proposes a phone photo plus existing soil maps, never a photo alone, always with uncertainty.
   [SPEC §19](docs/SPEC.md#19-side-by-side-comparison-on-the-phone-v20) makes one exception: an on-phone comparison
   of two dry soils that gives no amount.
-  It was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
+  §17 was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
   proposal and is not yet adopted by the owner. No estimator of a soil-property amount is built, and none is approved;
   `ml/` holds only a synthetic reconstruction demo and the two benchmarks below.
 - **What colour alone can say.** On open laboratory spectra from the Open Soil Spectral Library,
