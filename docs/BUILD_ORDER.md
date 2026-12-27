@@ -1,7 +1,8 @@
 # GSIP Build Order — Work Plan
 
 **Project:** Global Soil Intelligence Project (open soil spectral library, captured through smartphones, for people and agents)
-**Version:** 19.0 proposed — 2026-11-23 (standard capture procedure and acquisition record; SPEC §18)
+**Version:** 20.0 — 2026-12-26 (side-by-side comparison on the phone; SPEC §19)
+**v20 amendment status:** registers WP-SITE-1M after Justin's "ok as recommended" on 26 December 2026. Source build and merge only; the Pages deployment needs his separate go.
 **v19 amendment status (proposed):** registers WP-COLLECT-6 at Justin's 23 November 2026 direction, as one draft pull request carrying SPEC §18 and the source together. No production, estimator, training, purchasing or collection action is authorized.
 **v18 amendment status (proposed):** registers docs/spec-v18 and WP-CARD-3 under Justin's 15 November 2026 delegation of source builds and merges. No production, estimator, training or collection action is authorized.
 **v17 amendment status (approved/merged #89):** Justin approved the design and reviewed source-build sequence with a subsequent “go”. WP-COLLECT-4A ([#90](https://github.com/global-soil-intelligence/gsip/issues/90)) prepares the session/queue and declared shared-writer boundary before live preview. 4B still requires reviewed, green and merged 4A. No actual camera/device or production action is authorized; every deployment/activation gate remains held.
@@ -743,6 +744,17 @@ Acceptance criteria:
 - [ ] The write-up says pairs are two photos, not one, and states what is untested.
 - [ ] Tests use invented images only; lint, types, the Python suite and independent review pass.
 
+**WP-SITE-1M: Compare two soils on the phone**
+Branch: `wp-site-1m-compare`. Depends on SPEC §19. A page at `/compare/` where a person takes or picks one photo, puts a
+circle on each soil and reads the comparison. Changes no table, permission, dependency, capture gate or activation flag.
+
+Acceptance criteria:
+
+- [ ] S1–S6 of SPEC §19 hold, each with the check named there.
+- [ ] It works with one phone and nothing else, by touch, mouse and keyboard, and at 320 px wide.
+- [ ] The page reads without JavaScript, passes the accessibility checks and stays inside the site budget.
+- [ ] Lint, types, unit and end-to-end tests and independent review pass. Deployment waits for Justin's go.
+
 **WP-LIB-5C: Scoped peer authority and transport — owner-policy hold**
 
 Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source/physical-reference verification in LIB-6 where claimed, approved legal/private-sharing purpose, peer admission, exact credential/cleanup lifecycle and the SPEC §16.13 choices. Its architecture detail and real-source implementation require a subsequent reviewed amendment after those choices; do not fill the gaps with an invented token or trust scheme.
@@ -839,6 +851,7 @@ Historical v4.0 review/merge sequence (#38 and WP-APP-2A have merged; remaining 
 
 ## 8. Changelog
 
+- **v20.0 (2026-12-26):** registers WP-SITE-1M (side-by-side comparison page; SPEC §19). Every production gate is unchanged.
 - **v19.0 proposed (2026-11-23):** registers WP-COLLECT-6 (standard capture procedure, field kit, acquisition record; SPEC §18). Adds unchecked criteria only; every existing acceptance state and production gate remains.
 
 - **v18.0 proposed (2026-11-15):** registers docs/spec-v18 and WP-CARD-3 (both card editions in QA, per-photo colour normalisation). Adds unchecked criteria only; every existing acceptance state and production gate remains.
