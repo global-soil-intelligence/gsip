@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from ml import phone_pair_benchmark as bench
-from pipeline.compare_soils import CAVEAT, MIN_LIGHTNESS_GAP, compare, message
+from pipeline.compare_soils import CAVEAT, COMPARISON_VERSION, MIN_LIGHTNESS_GAP, compare, message
 
 
 def patch(level: int | tuple[int, int, int], count: int = 900) -> np.ndarray:
@@ -328,3 +328,25 @@ def test_duplicate_unmatched_or_empty_values_stop_the_run(tmp_path: Path) -> Non
     loads(index, reference + "ZZ_AA_001,4\n", "listed twice")
     loads(index, "\n".join(reference.splitlines()[:-1]) + "\n", "no laboratory value")
     loads(index, reference.replace("21.0", "0"), "not positive")
+
+
+def test_the_phone_and_this_code_share_one_set_of_answers() -> None:
+    """apps/site-web/tests/compareSoils.test.ts reads the same file (SPEC section 19, S3)."""
+
+    path = Path(__file__).parent / "fixtures" / "compare-soils.json"
+    shared = json.loads(path.read_text())
+    assert shared["comparison_version"] == COMPARISON_VERSION
+    seen = set()
+    for case in shared["cases"]:
+        regions = [
+            np.concatenate([np.full((count, 3), colour, np.uint8) for *colour, count in runs])
+            for runs in (case["first"], case["second"])
+        ]
+        result = compare(*regions, both_dry=case["both_dry"])
+        assert (result.verdict, result.reason) == (case["verdict"], case["reason"]), case["name"]
+        if case["lightness_gap"] is None:
+            assert result.lightness_gap is None
+        else:
+            assert result.lightness_gap == pytest.approx(case["lightness_gap"], abs=1e-6)
+        seen.add((result.verdict, result.reason))
+    assert len(seen) == 7

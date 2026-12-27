@@ -87,6 +87,7 @@ if (dataset)
     `- [Dataset on Hugging Face](${dataset}): configured destination; check published status and contents`,
   )
 lines.push(
+  `- [Compare two soils](${site}/compare/): an early on-phone comparison of two dry soils in one photo; gives no amount, uploads nothing and has no agent interface`,
   `- [Methods](${site}/methods/): capture, quality checks, privacy and provenance`,
   `- [Optional reference card](${site}/card/): an optional physical aid, with downloads and printing instructions`,
   '',

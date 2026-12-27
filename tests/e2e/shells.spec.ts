@@ -13,7 +13,7 @@ test('public information pages have no serious accessibility violations', async 
     rule: string
     targets: string
   }> = []
-  for (const path of ['', 'card/', 'methods/', 'data/', 'about/']) {
+  for (const path of ['', 'card/', 'compare/', 'methods/', 'data/', 'about/']) {
     await page.goto(`/gsip/${path}`)
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -39,7 +39,14 @@ test('public information pages do not scroll sideways', async ({ page }) => {
   const overflow: Array<{ page: string; width: number; extra: number }> = []
   for (const width of widths) {
     await page.setViewportSize({ width, height: 844 })
-    for (const path of ['', 'card/', 'methods/', 'data/', 'about/']) {
+    for (const path of [
+      '',
+      'card/',
+      'compare/',
+      'methods/',
+      'data/',
+      'about/',
+    ]) {
       await page.goto(`/gsip/${path}`)
       const extra = await page.evaluate(
         () =>
