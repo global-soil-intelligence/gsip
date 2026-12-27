@@ -151,3 +151,48 @@ refreshes many unrelated packages. This package replaces both, and #126.
 The minimatch and glob copies are reached only through build and lint tooling run on repository
 input. No production deployment, dependency-alert dismissal or security check waiver follows from
 this package.
+
+# WP-SEC-4 December updates
+
+Minor and patch updates to existing dependencies. No new capability, service, direct dependency, override or release-age
+exemption. Registry metadata was read on 2026-12-26.
+
+| Package               | Was     | Now     | License      | Released   |
+| --------------------- | ------- | ------- | ------------ | ---------- |
+| vite                  | 8.3.7   | 8.4.4   | MIT          | 2026-12-15 |
+| @vitejs/plugin-react  | 6.1.1   | 6.3.1   | MIT          | 2026-12-02 |
+| react, react-dom      | 19.3.0  | 19.3.1  | MIT          | 2026-10-14 |
+| @types/react          | 19.3.0  | 19.3.4  | MIT          | 2026-12-14 |
+| maplibre-gl           | 6.11.2  | 6.23.0  | BSD-3-Clause | 2026-12-18 |
+| @supabase/supabase-js | 2.117.2 | 2.120.1 | MIT          | 2026-12-15 |
+| zod                   | 4.6.6   | 4.6.7   | MIT          | 2026-10-12 |
+| idb                   | 8.0.3   | 8.0.4   | ISC          | 2026-10-06 |
+| fake-indexeddb        | 6.2.5   | 6.2.9   | Apache-2.0   | 2026-12-04 |
+| supabase (CLI)        | 2.118.0 | 2.122.1 | MIT          | 2026-11-02 |
+| @playwright/test      | 1.63.0  | 1.66.1  | Apache-2.0   | 2026-12-17 |
+| @axe-core/playwright  | 4.13.0  | 4.14.1  | MPL-2.0      | 2026-11-24 |
+| eslint                | 10.11.0 | 10.17.0 | MIT          | 2026-12-11 |
+| typescript-eslint     | 8.70.1  | 8.76.0  | MIT          | 2026-12-14 |
+| prettier              | 3.9.9   | 3.10.3  | MIT          | 2026-12-14 |
+
+The Python lockfile takes Dependabot #134 unchanged: datasets 5.2.0, pydantic 2.14.4, pytest 9.2.0, ruff 0.17.8 and
+their set. datasets no longer brings aiohttp or requests, so those and their helpers leave the lockfile. The new
+pydantic types need two casts in `pipeline/node_exchange.py`; the validators are the same.
+
+**Not taken:** the Capacitor packages in #135. They carry native iOS and Android code that GSIP pins and audits by
+source hash, so they need their own review. Dependabot now proposes them separately.
+
+Three packages arrive indirectly. None has an install script.
+
+| Package                                | License       | Released   | Unpacked size | Brought by                       |
+| -------------------------------------- | ------------- | ---------- | ------------- | -------------------------------- |
+| zustand 5.1.1                          | MIT           | 2026-12-22 | 112,261 bytes | maplibre-gl; runs in the map app |
+| @isaacs/nonrecursive-glob-match 1.1.13 | BlueOak-1.0.0 | 2026-12-25 | 292,698 bytes | minimatch, for linting only      |
+| napi-windows-process-start-time 0.1.0  | MIT           | 2026-11-13 | 12,867 bytes  | vite; optional, Windows only     |
+
+Some indirect packages are only days old: minimatch 11.0.26 and its helper about a day, and zustand, earcut 3.3.0 and
+the MapLibre style spec under five days. They pass pnpm's own release-age check. Every direct update is over a week old.
+
+**Two records now describe older versions.** [PRODUCTION_RECONCILIATION.md](PRODUCTION_RECONCILIATION.md) expects
+Supabase CLI 2.118.0 and stops on any other: re-verify its commands with 2.122.1 before the next production step. The
+iOS storage evidence was gathered with supabase-js 2.117.2 and is unchanged history.
