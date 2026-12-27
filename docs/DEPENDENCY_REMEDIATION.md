@@ -154,7 +154,7 @@ this package.
 
 # WP-SEC-4 December updates
 
-Minor and patch updates to existing dependencies. No new capability, service, package, override or release-age
+Minor and patch updates to existing dependencies. No new capability, service, direct dependency, override or release-age
 exemption. Registry metadata was read on 2026-12-26.
 
 | Package               | Was     | Now     | License      | Released   |
@@ -181,3 +181,18 @@ pydantic types need two casts in `pipeline/node_exchange.py`; the validators are
 
 **Not taken:** the Capacitor packages in #135. They carry native iOS and Android code that GSIP pins and audits by
 source hash, so they need their own review. Dependabot now proposes them separately.
+
+Three packages arrive indirectly. None has an install script.
+
+| Package                                | License       | Released   | Unpacked size | Brought by                       |
+| -------------------------------------- | ------------- | ---------- | ------------- | -------------------------------- |
+| zustand 5.1.1                          | MIT           | 2026-12-22 | 112,261 bytes | maplibre-gl; runs in the map app |
+| @isaacs/nonrecursive-glob-match 1.1.13 | BlueOak-1.0.0 | 2026-12-25 | 292,698 bytes | minimatch, for linting only      |
+| napi-windows-process-start-time 0.1.0  | MIT           | 2026-11-13 | 12,867 bytes  | vite; optional, Windows only     |
+
+Some indirect packages are only days old: minimatch 11.0.26 and its helper about a day, and zustand, earcut 3.3.0 and
+the MapLibre style spec under five days. They pass pnpm's own release-age check. Every direct update is over a week old.
+
+**Two records now describe older versions.** [PRODUCTION_RECONCILIATION.md](PRODUCTION_RECONCILIATION.md) expects
+Supabase CLI 2.118.0 and stops on any other: re-verify its commands with 2.122.1 before the next production step. The
+iOS storage evidence was gathered with supabase-js 2.117.2 and is unchanged history.

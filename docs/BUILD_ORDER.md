@@ -773,14 +773,14 @@ Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source
 Branch: `wp-ops-4-dependency-refresh`. Replaces Dependabot #134 and #135 except the Capacitor packages, which wait
 for their own native review. Scope: the `package.json` files, both lockfiles, the Edge Functions' zod pin, two type
 casts in `pipeline/node_exchange.py`, `.github/dependabot.yml`, the two bindings in `docs/ios-native-scope.json` and
-their note, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) and this entry. No new dependency, override, age
-exemption or production action.
+their note, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) and this entry. No new direct dependency,
+override, age exemption or production action.
 
 Acceptance:
 
 - [ ] No Capacitor or native pin changes; a frozen install passes the release-age check.
 - [ ] The apps and the Edge Functions resolve the same zod; the type casts change no behaviour.
-- [ ] Dependabot proposes Capacitor updates apart from the rest, so one cannot block the other.
+- [ ] Dependabot proposes Capacitor version and security updates apart from the rest, so one cannot block the other.
 - [ ] Every CI job passes, including both native builds.
 
 **WP-SEC-3: Third dependency security remediation**
