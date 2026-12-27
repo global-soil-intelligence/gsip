@@ -777,6 +777,21 @@ Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source
 
 **LIB-5 assumptions and unresolved choices:** this proposal treats private peer sharing as a new unapproved purpose; known lineage identity as weaker than verified physical pairing; recipient handles as weaker than anonymity; and size/quota/retry values as provisional. Recommended rollout is owner-enrolled peers and explicit recipient opt-in, with same-owner aliases only and real sharing held until consent/privacy/credential decisions are approved. Released-data-only tools may remain public anonymous consumers; they are not evidence that private federation exists. Code and data licenses remain unchanged, no new default service/dependency is selected, and no program collects real samples or trains/publishes automatically.
 
+**WP-SEC-4: December minor and patch updates**
+
+Branch: `wp-ops-4-dependency-refresh`. Replaces Dependabot #134 and #135 except the Capacitor packages, which wait
+for their own native review. Scope: the `package.json` files, both lockfiles, the Edge Functions' zod pin, two type
+casts in `pipeline/node_exchange.py`, `.github/dependabot.yml`, the two bindings in `docs/ios-native-scope.json` and
+their note, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) and this entry. No new direct dependency,
+override, age exemption or production action.
+
+Acceptance:
+
+- [ ] No Capacitor or native pin changes; a frozen install passes the release-age check.
+- [ ] The apps and the Edge Functions resolve the same zod; the type casts change no behaviour.
+- [ ] Dependabot proposes Capacitor version and security updates apart from the rest, so one cannot block the other.
+- [ ] Every CI job passes, including both native builds.
+
 **WP-SEC-3: Third dependency security remediation**
 
 Branch: `wp-sec-3-dependency-remediation`. Scope: the three app `package.json` files, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `pyproject.toml`, `uv.lock`, `tests/test_dependency_pins.py`, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md), the `pnpm-lock.yaml` and `apps/capture-pwa/package.json` bindings in `docs/ios-native-scope.json` with their note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. Moves vite, cross-spawn, tar, terser, semver, parse5, pypdf and filelock to patched releases. Replaces Dependabot #130, #127 and #126. One override is added: Capacitor CLI resolves tar 8. No release-age exemption, no application source change, no production action. Glob, minimatch and pillow advisories without a compatible fix stay open with reasons recorded.
