@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 
 // WP-AGENT-1: crawlers and agents that do not run JavaScript read the same pages people do.
 const PAGES: Array<[path: string, headline: string]> = [
-  ['', 'Build the world’s open soil spectral library.'],
+  ['', 'Connect phone photos to measured soil.'],
   ['card/', 'Give every phone camera a reference point.'],
   ['methods/', 'Scientific honesty is part of the architecture.'],
   ['data/', 'A dataset designed to be used—and scrutinized.'],
@@ -40,7 +40,9 @@ test.describe('without JavaScript', () => {
       ).toBe(headline)
       expect(
         await page.locator('meta[property="og:image"]').getAttribute('content'),
-      ).toBe('https://global-soil-intelligence.github.io/gsip/og-library.png')
+      ).toBe(
+        'https://global-soil-intelligence.github.io/gsip/og-phone-photos.png',
+      )
       expect(types).toContain('Organization')
       expect(types.includes('Dataset')).toBe(path === '' || path === 'data/')
     })

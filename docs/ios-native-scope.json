@@ -270,13 +270,13 @@
     "physical-device-or-backup-operation"
   ],
   "source_bindings": {
-    "pnpm-lock.yaml": "406d301a4262a6e3809aec1cc2cf368325069f7e712842489328e9181d09d890",
+    "pnpm-lock.yaml": "e57d7458cd521d524f6cccb23a515a8253a63023b42561eea38bd72dc51c9bcd",
     "apps/capture-pwa/capacitor.config.ts": "90c2d96cd148b7b34c4c4bc2b94a6feec74410de4f00c5862ff5da5f1cad4a69",
-    "apps/capture-pwa/package.json": "8040cfb0c89c6ed7ec4b753f313427b8b01c5db527b06150544f7327f131e06b",
+    "apps/capture-pwa/package.json": "f6fcaf2f94ee8f1ae83733af328d4a413d89e8acd3fdfd62bb43bb7ecaad098e",
     ".github/workflows/app-build.yml": "5d99a740ce556194e0a127a16dfee75f9aeff43b0c0d281e1cba39f0e23659f5",
     "scripts/app_build.py": "50e7501695da192996ad5790184ef29793de6f9357b8acce6edd3a9d5f5a06d4",
     "scripts/app_permissions.py": "f6aecb3fb95ebe6984830f3361e8e3ec451a283bd8dfee7a1b3e34df8dcefed6",
-    "scripts/app_notification_audit.py": "b92c23192b8b88f8cb864ae438b8b34d84d018dfaa6c0d01cbe95af8b6b8df8d",
+    "scripts/app_notification_audit.py": "226cd8f48cb50c13d23a1bc2bdd3c3a119c2f2fc57aef6c5b33385ef42536551",
     "tests/test_app_build.py": "5b1df866e578c3c78b301c94e1a6f136347194907c75ed71de3aee240c126757",
     "tests/test_app_permissions.py": "77b20644fd20fd12c9a8c73b2a4f39eb3c4556b5ed8312d1c7729f2236d392ca"
   },

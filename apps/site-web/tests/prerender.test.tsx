@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { act } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { hydrateRoot, type Root } from 'react-dom/client'
@@ -28,8 +29,22 @@ function structuredData(html: string) {
 describe('prerendered pages (WP-AGENT-1)', () => {
   it('prerenders every page the build emits', () => {
     expect([...PAGES].sort()).toEqual(
-      ['about', 'card', 'data', 'home', 'methods'].sort(),
+      ['about', 'card', 'compare', 'data', 'home', 'methods'].sort(),
     )
+  })
+
+  it.each(PAGES)('%s offers a share picture that exists', (page) => {
+    const html = readFileSync(
+      page === 'home' ? 'index.html' : `${page}/index.html`,
+      'utf8',
+    )
+    const image = /property="og:image"\s+content="[^"]*\/([^"/]+)"/.exec(
+      html,
+    )?.[1]
+    expect(image).toBe('og-phone-photos.png')
+    expect(existsSync(`public/${image}`)).toBe(true)
+    const alt = /property="og:image:alt"\s+content="([^"]*)"/.exec(html)?.[1]
+    expect(alt).toBe(`${headline('home')} Open source, in development.`)
   })
 
   it.each(PAGES)('%s shows its headline without JavaScript', (page) => {
@@ -148,7 +163,7 @@ describe('prerendered pages (WP-AGENT-1)', () => {
       'Public capture and library uploads remain closed',
     )
     expect(container.querySelector('h1')?.textContent).toBe(
-      'Build the world’s open soil spectral library.',
+      'Connect phone photos to measured soil.',
     )
   })
 

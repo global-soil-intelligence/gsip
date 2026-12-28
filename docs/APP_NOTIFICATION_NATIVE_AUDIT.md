@@ -121,7 +121,7 @@ claim a complete license audit of every test/compiler/SDK artifact.
 ## iOS selection and license evidence
 
 The current workflow selects Swift Package Manager. Its application graph selects
-Capacitor SwiftPM 8.5.2, IONCameraLib 2.0.0, IONFilesystemLib 1.1.4 and
+Capacitor SwiftPM 8.5.2, IONCameraLib 2.0.2, IONFilesystemLib 1.1.4 and
 IONGeolocationLib 2.1.1. All four identities, official repositories, exact versions and
 checkout HEAD/tag revisions are required. Unknown, missing or changed selections
 refuse the audit. Capacitor's complete checkout, manifest and source archive are bound
@@ -148,14 +148,36 @@ inputs; no tool or test binary is represented as shipped or licensed by a wrappe
 An extra resolved file or inconsistent tool pin is rejected.
 
 The existing ION selections are source libraries, not newly added app dependencies.
-Their exact public tags were verified independently on 2026-10-13. These are source
+Their exact public tags were verified independently on 2026-10-13, and camera 2.0.2 on
+2026-12-26. These are source
 archive sizes, not application overhead:
 
 | Selected library      | Licence source                                                              | Compressed / unpacked source bytes | Selected-tag commit date |
 | --------------------- | --------------------------------------------------------------------------- | ---------------------------------: | ------------------------ |
-| ION camera 2.0.0      | [MIT](https://github.com/ionic-team/ion-ios-camera/blob/2.0.0/LICENSE)      |                  273,170 / 522,080 | 2026-08-28               |
+| ION camera 2.0.2      | [MIT](https://github.com/ionic-team/ion-ios-camera/blob/2.0.2/LICENSE)      |                  278,271 / 548,452 | 2026-12-18               |
 | ION filesystem 1.1.4  | [MIT](https://github.com/ionic-team/ion-ios-filesystem/blob/1.1.4/LICENSE)  |                   31,020 / 150,959 | 2026-09-08               |
 | ION geolocation 2.1.1 | [MIT](https://github.com/ionic-team/ion-ios-geolocation/blob/2.1.1/LICENSE) |                    23,644 / 95,915 | 2026-03-10               |
+
+### Camera 2.0.2 review (2026-12-26)
+
+`@capacitor/camera` 8.2.4 accepts any 2.0.x camera library, so new iOS builds began selecting 2.0.2
+after its release on 2026-12-18 and the audit refused them, as intended. The full source
+difference from 2.0.0 was read before this selection changed:
+
+- `Package.swift` and the licence are byte-identical. No dependency, binary target, permission
+  text, network call or credential access is added.
+- 2.0.1 keeps a crop when the phone rotates in the image editor. 2.0.2 applies size and quality
+  options to pictures chosen from the gallery, writes those copies to temporary files, and
+  corrects a resize that was skipped when one side already matched.
+- The app calls only `takePhoto`, with editing off and no target size. The gallery and editor
+  changes are therefore not reached. The resize helper is also used to make the plugin's
+  thumbnail, which the app does not read. The temporary-file helper is unchanged.
+- The published archive matches the tagged source file by file. The same method reproduces the
+  digests recorded earlier for 2.0.0.
+
+This was a source review by an agent, not a test on a phone. The dated 2.0.0 records in
+[IOS_STORAGE_FEASIBILITY.md](IOS_STORAGE_FEASIBILITY.md) stay as they were observed. A later 2.0.x
+release will stop the audit again until it is reviewed.
 
 The Capacitor distribution tag was committed and released on 2026-09-11. Its reviewed
 source archive is 3,549 compressed bytes / 9,594 unpacked bytes. The published Capacitor

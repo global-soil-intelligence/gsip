@@ -8,6 +8,7 @@ import {
   fetchContributionCells,
   PRIOR_LAYERS,
   priorSource,
+  wmsLegendNote,
 } from '../src/mapData'
 
 const workerConfig = vi.hoisted(() => ({
@@ -110,9 +111,29 @@ describe('prior legends', () => {
     render(<Legend layer={soc} />)
     const image = screen.getByRole('img', {
       name: /ISRIC legend for Organic carbon/i,
+      hidden: true,
     })
     expect(image.getAttribute('src')).toContain('request=GetLegendGraphic')
     expect(image.getAttribute('src')).toContain('layer=soc_0-5cm_mean')
+  })
+
+  it('states the units ISRIC’s key is really printed in', () => {
+    const notes = PRIOR_LAYERS.map((layer) => wmsLegendNote(layer))
+    expect(notes).toEqual([
+      'Values in this key are 10 times the g/kg value. Divide by 10 to read g/kg.',
+      'Values in this key are 10 times the pH value. Divide by 10 to read pH.',
+      'Values in this key are in g/kg.',
+    ])
+    for (const [index, layer] of PRIOR_LAYERS.entries()) {
+      render(<Legend layer={layer} />)
+      expect(screen.getByText(notes[index])).toBeDefined()
+      cleanup()
+    }
+  })
+
+  it('keeps ISRIC’s tall key folded until it is asked for', () => {
+    const { container } = render(<Legend layer={PRIOR_LAYERS[0]} />)
+    expect(container.querySelector('details')?.open).toBe(false)
   })
 })
 
@@ -127,9 +148,30 @@ describe('public map', () => {
     )
   })
 
-  it('offers all Phase 1 layers, units, and a contribution path', () => {
+  it('explains itself instead of going blank when the map cannot start', () => {
+    workerConfig.constructMap.mockImplementationOnce(() => {
+      throw new Error('WebGL2 is required to display this map.')
+    })
     render(<App />)
-    expect(screen.getByRole('link', { name: /contribute/i })).toBeDefined()
+    expect(
+      screen.getByRole('heading', { name: 'Read the ground globally.' }),
+    ).toBeDefined()
+    expect(screen.getByRole('alert').textContent).toContain('WebGL2')
+    expect(screen.queryByRole('region', { name: 'Map layers' })).toBeNull()
+  })
+
+  it('does not invite contributions while public capture is closed', () => {
+    render(<App />)
+    expect(screen.queryByRole('link', { name: /contribute/i })).toBeNull()
+    expect(
+      screen
+        .getByRole('link', { name: 'Public capture closed' })
+        .getAttribute('href'),
+    ).toBe('../about/#launch-status')
+  })
+
+  it('offers all Phase 1 layers and units', () => {
+    render(<App />)
     for (const layer of PRIOR_LAYERS) {
       expect(
         screen.getByRole('button', { name: new RegExp(layer.label, 'i') }),

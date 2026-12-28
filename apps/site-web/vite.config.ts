@@ -11,6 +11,7 @@ export default defineConfig(({ isSsrBuild }) => ({
           input: {
             about: 'about/index.html',
             card: 'card/index.html',
+            compare: 'compare/index.html',
             data: 'data/index.html',
             home: 'index.html',
             methods: 'methods/index.html',

@@ -8,7 +8,7 @@ import math
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Annotated, Any, Literal, TypeVar
+from typing import Annotated, Any, Literal, TypeVar, cast
 from uuid import UUID
 
 from pydantic import BeforeValidator, Field, TypeAdapter, model_validator
@@ -105,8 +105,9 @@ class NodeExchangeRetirement(_Common):
 
 
 NodeExchangeEvent = NodeExchangeDeclaration | NodeExchangeRetirement
+# mypy cannot yet read an annotated union as one type; pydantic can.
 _EVENT: TypeAdapter[NodeExchangeEvent] = TypeAdapter(
-    Annotated[NodeExchangeEvent, Field(discriminator="kind")]
+    cast(Any, Annotated[NodeExchangeEvent, Field(discriminator="kind")])
 )
 
 
@@ -429,7 +430,7 @@ def advance_node_exchange_head(
     stream: Stream, head: NodeExchangeHead | None, slots: Sequence[NodeExchangeSlot]
 ) -> NodeExchangeChainResult:
     def advance() -> NodeExchangeChainResult:
-        normalized: Stream = TypeAdapter(Stream).validate_python(stream)
+        normalized: Stream = TypeAdapter(cast(Any, Stream)).validate_python(stream)
         current = None if head is None else NodeExchangeHead.model_validate(head)
         selected = [slot for slot in _slots(slots) if slot.stream == normalized]
         by_sequence = {slot.stream_sequence: slot for slot in selected}

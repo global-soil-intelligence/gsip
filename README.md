@@ -1,8 +1,8 @@
 # Global Soil Intelligence Project
 
-**Part of [Viridis Conservation](https://viridisconservation.com).** Read the research findings at [viridisconservation.com/findings](https://viridisconservation.com/findings).
+**Part of [Viridis Conservation](https://viridisconservation.com).** Read the research findings at [viridisconservation.com/findings](https://viridisconservation.com/findings). Viridis's [paid services](https://viridisconservation.com/services) are separate from this open project.
 
-GSIP is building an **open soil spectral reference library**, with smartphones as the accessible capture and sample-linking tool. The library connects camera observations and metadata to instrument spectra and verified laboratory evidence; open AI models and the soil map are downstream goals. Ordinary RGB phone photos are optical observations, not wavelength-resolved spectra. See the [library specification](docs/SPEC.md#16-open-soil-spectral-library-v5-foundation-v6v7-private-intake) and [implementation sequence](docs/BUILD_ORDER.md#library-first-implementation-sequence-spec-16).
+GSIP is building an **open soil spectral reference library**, with smartphones as the accessible capture and sample-linking tool. The library connects camera observations and metadata to instrument spectra and verified laboratory evidence; open AI models and the soil map are downstream goals. GSIP is independent of the existing [Open Soil Spectral Library](https://soilspectroscopy.github.io/ossl-manual/), which holds measured spectra; GSIP works on linking phone photos to that kind of evidence. Ordinary RGB phone photos are optical observations, not wavelength-resolved spectra. See the [library specification](docs/SPEC.md#16-open-soil-spectral-library-v5-foundation-v6v7-private-intake) and [implementation sequence](docs/BUILD_ORDER.md#library-first-implementation-sequence-spec-16).
 
 The collection foundation includes a phone app and a no-install web app for guided, privacy-safe soil photography; no printed card is needed. A reference card is optional and free to print at home in two layouts: A6, or a credit-card-size node card ([card guide](card/CARD_SPEC.md)). No printed node card can be ordered yet. Ordinary photo observations and explicitly registered library samples remain distinct; sample registration asks for real declared depth. See the [phone-first capture scope](docs/PHONE_FIRST_CAPTURE.md). The current map supplies public soil-map priors; later evaluated library models will supply estimates with explicit uncertainty. Agents can read public cells, the protocol and dataset releases through a public API and an MCP server; see the [agent guide](docs/AGENTS.md).
 
@@ -48,14 +48,29 @@ for acceptance criteria. Public capture and hosted library uploads remain closed
 
 - **Estimate basis (proposed).** [SPEC §17](docs/SPEC.md#17-reference-card-editions-colour-normalisation-and-estimate-basis-v18)
   proposes a phone photo plus existing soil maps, never a photo alone, always with uncertainty.
-  It was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
-  proposal and is not yet adopted by the owner. No soil-property estimator is built or approved;
-  `ml/` holds only a synthetic reconstruction demo.
+  [SPEC §19](docs/SPEC.md#19-side-by-side-comparison-on-the-phone-v20) makes one exception: an on-phone comparison
+  of two dry soils that gives no amount.
+  §17 was merged in [#112](https://github.com/global-soil-intelligence/gsip/pull/112) as a
+  proposal and is not yet adopted by the owner. No estimator of a soil-property amount is built, and none is approved;
+  `ml/` holds only a synthetic reconstruction demo and the two benchmarks below.
+- **What colour alone can say.** On open laboratory spectra from the Open Soil Spectral Library,
+  simulated colour explained about 39 % of the variation in organic carbon on a log scale
+  (28 to 30 % in plain percent) in soil with at most 12 % carbon, and about a tenth or less for clay
+  and pH. No photograph was used, and field photos will usually do worse.
+  See the [colour benchmark](docs/COLOUR_BENCHMARK.md), the
+  [side-by-side phone photo test](docs/SIDE_BY_SIDE_BENCHMARK.md) and the
+  [open projects GSIP can build on](docs/UPSTREAM_PROJECTS.md).
+- **Which of two soils looks richer.** Offline research code compares two dry soils by how dark they
+  look, or says "too close to call". On open photos of 84 Brazilian soils from four phones it was right
+  92 to 93 % of the time when it answered, which was for 26 to 44 % of pairs. Made to answer every
+  pair, it was right 77 to 79 % of the time. Those photos show one
+  prepared soil each, so a real side-by-side field photo is still untested. It is in no app.
 - **Reference cards.** Photo checks find either card, hide it from the soil checks and, when
   exactly one card can be read, fit a per-photo colour normalisation
   ([#113](https://github.com/global-soil-intelligence/gsip/pull/113)). That normalisation is for
   a future estimator. It is not calibration: reference values are digital targets.
 - **Tested on generated photos only.** No printed card or phone photo has been used to test this.
+  The [44-photo bench test](docs/FIRST_BENCH_TEST.md) is ready for the first real card and phones.
   Uneven light between card and soil is not reliably caught
   ([#114](https://github.com/global-soil-intelligence/gsip/issues/114)).
 - **No field validation.** Nothing here predicts real-world accuracy.

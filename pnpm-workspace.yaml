@@ -4,6 +4,7 @@ packages:
 overrides:
   source-map-js: 1.2.2
   xcode>uuid: 11.1.1
+  '@capacitor/cli>tar': 8.0.2
 minimumReleaseAgeExclude:
   - '@vitejs/plugin-react@6.0.4'
   - maplibre-gl@6.0.0

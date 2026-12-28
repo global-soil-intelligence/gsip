@@ -13,7 +13,7 @@ test('public information pages have no serious accessibility violations', async 
     rule: string
     targets: string
   }> = []
-  for (const path of ['', 'card/', 'methods/', 'data/', 'about/']) {
+  for (const path of ['', 'card/', 'compare/', 'methods/', 'data/', 'about/']) {
     await page.goto(`/gsip/${path}`)
     const result = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -39,7 +39,14 @@ test('public information pages do not scroll sideways', async ({ page }) => {
   const overflow: Array<{ page: string; width: number; extra: number }> = []
   for (const width of widths) {
     await page.setViewportSize({ width, height: 844 })
-    for (const path of ['', 'card/', 'methods/', 'data/', 'about/']) {
+    for (const path of [
+      '',
+      'card/',
+      'compare/',
+      'methods/',
+      'data/',
+      'about/',
+    ]) {
       await page.goto(`/gsip/${path}`)
       const extra = await page.evaluate(
         () =>
@@ -59,7 +66,7 @@ test('public hub explains the project and connects its core paths', async ({
   await expect(
     page.getByRole('heading', {
       level: 1,
-      name: 'Build the world’s open soil spectral library.',
+      name: 'Connect phone photos to measured soil.',
     }),
   ).toBeVisible()
   await expect(
@@ -127,11 +134,70 @@ test('map and capture shells are connected', async ({ page }) => {
     'aria-pressed',
     'true',
   )
-  await page.getByRole('link', { name: /contribute/i }).click()
+  await page.getByRole('link', { name: 'Public capture closed' }).click()
+  await expect(page).toHaveURL(/\/about\/#launch-status$/)
+  await page.goto('/gsip/capture/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText(
     'Help map',
   )
 })
+
+test('the map page explains itself without WebGL2', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+      type: string,
+      ...rest: unknown[]
+    ) {
+      if (type.startsWith('webgl')) return null
+      return Reflect.apply(original, this, [type, ...rest])
+    } as typeof original
+  })
+  await page.goto('/gsip/map/')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await expect(page.getByRole('alert')).toContainText('WebGL2')
+})
+
+for (const [width, height] of [
+  [390, 844],
+  [390, 664],
+  [375, 667],
+  [360, 640],
+  [1024, 768],
+  [1024, 600],
+  [1280, 720],
+  [1366, 640],
+  [1280, 800],
+]) {
+  test(`the map panels do not overlap at ${width}x${height}`, async ({
+    page,
+  }) => {
+    // A key as tall as the real one, so an unbounded legend would be caught.
+    await page.route('https://maps.isric.org/**', (route) =>
+      route.fulfill({
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="66" height="500"/>',
+        contentType: 'image/svg+xml',
+        status: 200,
+      }),
+    )
+    await page.setViewportSize({ height, width })
+    await page.goto('/gsip/map/')
+    const gap = async () => {
+      const intro = await page.locator('.map-intro').boundingBox()
+      const panel = await page.locator('.layer-panel').boundingBox()
+      if (!intro || !panel) throw new Error('A map panel is missing')
+      return panel.y - (intro.y + intro.height)
+    }
+    expect(await gap()).toBeGreaterThanOrEqual(0)
+    await page.getByText('Show colour key').click()
+    await expect(page.locator('.legend-scroll')).toBeVisible()
+    expect(await gap()).toBeGreaterThanOrEqual(0)
+    // Playwright refuses a click that another element would receive.
+    await page.getByRole('button', { name: 'Zoom in' }).click({ trial: true })
+    await page.getByRole('button', { name: 'Zoom out' }).click({ trial: true })
+  })
+}
 
 test('airplane-mode capture persists then syncs through the hosted path', async ({
   page,

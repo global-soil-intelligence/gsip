@@ -1,7 +1,8 @@
 # GSIP Build Order — Work Plan
 
 **Project:** Global Soil Intelligence Project (open soil spectral library, captured through smartphones, for people and agents)
-**Version:** 19.0 proposed — 2026-11-23 (standard capture procedure and acquisition record; SPEC §18)
+**Version:** 20.0 — 2026-12-26 (side-by-side comparison on the phone; SPEC §19)
+**v20 amendment status:** registers WP-SITE-1M after Justin's "ok as recommended" on 26 December 2026. Source build and merge only; the Pages deployment needs his separate go.
 **v19 amendment status (proposed):** registers WP-COLLECT-6 at Justin's 23 November 2026 direction, as one draft pull request carrying SPEC §18 and the source together. No production, estimator, training, purchasing or collection action is authorized.
 **v18 amendment status (proposed):** registers docs/spec-v18 and WP-CARD-3 under Justin's 15 November 2026 delegation of source builds and merges. No production, estimator, training or collection action is authorized.
 **v17 amendment status (approved/merged #89):** Justin approved the design and reviewed source-build sequence with a subsequent “go”. WP-COLLECT-4A ([#90](https://github.com/global-soil-intelligence/gsip/issues/90)) prepares the session/queue and declared shared-writer boundary before live preview. 4B still requires reviewed, green and merged 4A. No actual camera/device or production action is authorized; every deployment/activation gate remains held.
@@ -175,7 +176,17 @@ Acceptance:
 - [ ] C5: a version-1 library record validates, re-imports idempotently and has the same stored-bytes digest as on `main`; the new member is optional and refused on version-1 and instrument records.
 - [ ] Lint, type checks, the JavaScript and Python suites and the builds pass; the three bound files are unchanged against `main`; independent review has no open finding. The draft pull request is not merged, tagged, released or deployed.
 
-Held follow-ups: masking the node card in the offline RGB summary, so that a node-card capture can be `calibrated` there; a pipeline-set proof of the status, so that a hand-written local record cannot declare it; a real card detector in the app, with its dependency review; a server column for the block and sending it; splitting the public release by calibration status; reading a commercial colour card; the public-copy change for §5's distance and "down-weighted" wording; running the validation plan; checking the procedure against the three cited papers; an instrument measurement of a print.
+Held follow-ups: masking the node card in the offline RGB summary, so that a node-card capture can be `calibrated` there; a pipeline-set proof of the status, so that a hand-written local record cannot declare it; a real card detector in the app, with its dependency review; a server column for the block and sending it; splitting the public release by calibration status; reading a commercial colour card in photo QA; the public-copy change for §5's distance and "down-weighted" wording; running the validation plan; checking the procedure against the three cited papers; an instrument measurement of a print.
+
+**WP-COLLECT-7 — Score the first bench test.** Branch `wp-collect-7-bench-score`. Justin asked on 26 December 2026 to continue building toward the first real card test. Adds `pipeline/bench_test.py` (shot list, photo filing and the scores of [validation-plan.md](validation-plan.md)), `pipeline/judge_card.py` (an independent reader for a commercial 24-patch card) and [FIRST_BENCH_TEST.md](FIRST_BENCH_TEST.md). Offline and owner-run. It changes no photo QA, correction, capture, schema, service, dependency, licence or activation flag, and estimates no soil property.
+
+Acceptance:
+
+- [ ] The tool refuses a folder inside the repository; the two shareable files hold no file name, folder name or digest.
+- [ ] Soil colour comes only from one fixed square in the card's plane; if any part leaves the frame there is none.
+- [ ] Before and after use the same photos; refused and missing cards are counted; the plan's targets are unchanged and thin data reads "not enough data".
+- [ ] The commercial card is optional, is never used in a fit, and no maker's reference values are committed.
+- [ ] Tests use drawn photographs only; lint, types, the Python suite and independent review pass.
 
 The independent **WP-SITE-1H** ([issue #80](https://github.com/global-soil-intelligence/gsip/issues/80)) copy repair may correct the contradictory closed-page status and remove an assertion that only a legal review blocks collection. It changes no activation behavior and requires a negative regression proving the page remains closed with no upload controls. Collection readiness is tracked in [COLLECTION_READINESS.md](COLLECTION_READINESS.md).
 
@@ -386,6 +397,39 @@ Acceptance criteria:
       and no overflow rule changes.
 - [ ] Lint, the language check, types, unit tests, the build, the site budget and independent review
       pass. Justin retains merge and Pages approval; capture and library uploads stay closed.
+
+**WP-SITE-1K: The map explains itself**
+Scope: the public map page went blank in a browser without WebGL2, because MapLibre's constructor
+threw and React unmounted the page. While the ISRIC fallback is in use, the page also labelled ISRIC's
+key in g/kg and pH although it prints stored values (carbon in dg/kg, pH times ten), let that tall key
+cover the introduction, and invited contributions while capture is closed. This is a presentation
+package. It changes no data, tile source, service, licence, dependency, capture authority or
+activation flag.
+
+Acceptance criteria:
+
+- [ ] Without WebGL2 the page keeps its heading and navigation and says why there is no map.
+- [ ] The note beside ISRIC's key gives its real units, derived from the palette's `soilgrids.scale`.
+- [ ] At phone sizes from 360x640 and laptop windows from 1024x600 the two panels do not overlap, with the key folded or
+      open, and the zoom buttons stay reachable.
+- [ ] With capture closed, the header link reads "Public capture closed" and opens the launch status.
+- [ ] Regression tests fail on the old page; lint, the language check, types, unit tests, the build, the
+      map budget, browser tests and independent review pass. Capture and library uploads stay closed.
+
+**WP-SITE-1L: Say what GSIP adds**
+Scope: the home page promised to "build the world's open soil spectral library", which describes the
+existing Open Soil Spectral Library. The headline, introduction, home metadata, footer line, `llms.txt`
+summary and README now say what GSIP adds, linking phone photos to measured evidence, and name that
+library. This is a copy package. SPEC §16's library scope is unchanged, and so are data, services,
+licences, dependencies, capture authority and activation flags. The social preview image is unchanged.
+
+Acceptance criteria:
+
+- [ ] The home page names and links the Open Soil Spectral Library, says GSIP is independent of it and
+      claims no partnership or endorsement.
+- [ ] Photos are never called spectra; the in-development and closed statements stay.
+- [ ] A regression test fails on the old copy; lint, the language check, types, unit tests, prerendering,
+      the build, the site budget, browser tests and independent review pass.
 
 **WP-AGENT-1: Agent-readable GSIP**
 Scope:
@@ -676,6 +720,58 @@ Branch: `wp-lib-5b-private-exchange-ledger`. Depends on merged LIB-5A and indepe
 - [ ] Retired declaration bytes and derived scientific/context files are erased; private integrity digests are separate from minimal refusal identities and supply no anonymity or remote-erasure claim. Real digest/lineage retention remains a LIB-5C owner/legal/privacy hold.
 - [ ] Existing LIB-1/2/3 and hosted/phone tests remain intact; no real-source authorization, dependency, public release, physical verification, training, worker dispatch or production change.
 
+**WP-LIB-6A: Colour benchmark on open laboratory spectra**
+Scope: a reproducible offline benchmark of how well soil colour, simulated from openly licensed laboratory
+spectra, predicts laboratory values, plus a reviewed list of open projects to build on. It serves WP-LIB-6's
+evaluation goal without field data. It is not an estimator and approves none (SPEC §17.1 K1). It changes no
+contributor data, schema, service, dependency, licence, capture authority or activation flag, and copies no
+third-party data into the repository.
+
+Acceptance criteria:
+
+- [ ] Colours are described as simulated and never as photographs; the report says it is not an estimator.
+- [ ] Only rows whose sample and scan are both CC-BY are admitted; refused rows are counted.
+- [ ] Samples from one place never appear on both sides of a split.
+- [ ] The report holds aggregate scores with a baseline and interval coverage, and no location, sample
+      identity, prediction or model. Scores for mineral soil are reported apart from organic soil.
+- [ ] Tests use invented spectra only; lint, types, the Python suite and independent review pass.
+
+**WP-LIB-6B: Side-by-side comparison, tested on real phone photos**
+Scope: Justin directed on 26 December 2026 that the test must suit a farmer with one phone and no printer, and
+that the engine be built and tested on data GSIP finds itself. Adds `pipeline/compare_soils.py`,
+`ml/phone_pair_benchmark.py` and [SIDE_BY_SIDE_BENCHMARK.md](SIDE_BY_SIDE_BENCHMARK.md). Offline research
+code: K1 still binds, and no app, API, map, schema, service, dependency or activation flag changes.
+
+Acceptance criteria:
+
+- [ ] The engine returns a comparison or declines; it never returns an amount, and every answer carries the caveat.
+- [ ] It refuses unless both soils are declared dry, and refuses small, blown-out or black regions.
+- [ ] The cut-off is fixed before scoring and pinned by a test; nothing is fitted to the photos scored.
+- [ ] The benchmark checks every photo's published hash, stops on a missing or unreadable photo, and writes
+      totals only. No third-party photo or laboratory value enters the repository.
+- [ ] The write-up says pairs are two photos, not one, and states what is untested.
+- [ ] Tests use invented images only; lint, types, the Python suite and independent review pass.
+
+**WP-SITE-1M: Compare two soils on the phone**
+Branch: `wp-site-1m-compare`. Depends on SPEC §19. A page at `/compare/` where a person takes or picks one photo, puts a
+circle on each soil and reads the comparison. Changes no table, permission, dependency, capture gate or activation flag.
+
+Acceptance criteria:
+
+- [ ] S1–S6 of SPEC §19 hold, each with the check named there.
+- [ ] It works with one phone and nothing else, by touch, mouse and keyboard, and at 320 px wide.
+- [ ] The page reads without JavaScript, passes the accessibility checks and stays inside the site budget.
+- [ ] Lint, types, unit and end-to-end tests and independent review pass. Deployment waits for Justin's go.
+
+**WP-SITE-1N: Share picture matches the headline**
+Branch: `wp-site-1n-share-image`. The picture shown when someone shares the site still read "An open soil spectral
+library." It now carries the headline chosen in WP-SITE-1L. Same background, headline set in Source Serif 4 (OFL-1.1, not bundled), 1200 by 630, and a new name so that caches fetch it again.
+
+Acceptance criteria:
+
+- [ ] Every page names the new picture, and its alt text says what the picture says.
+- [ ] Lint, tests, build, site budget and independent review pass. Deployment waits for Justin's go.
+
 **WP-LIB-5C: Scoped peer authority and transport — owner-policy hold**
 
 Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source/physical-reference verification in LIB-6 where claimed, approved legal/private-sharing purpose, peer admission, exact credential/cleanup lifecycle and the SPEC §16.13 choices. Its architecture detail and real-source implementation require a subsequent reviewed amendment after those choices; do not fill the gaps with an invented token or trust scheme.
@@ -688,6 +784,42 @@ Branch: `wp-lib-5c-scoped-peer-transport`. Depends on LIB-5A/5B, original-source
 - [ ] No automatic training, map/model ingestion or spectral/photo publication. LIB-7's fingerprinting/privacy approval and WP-6f's deployment/calibration remain independent. Every new dependency/service/key location needs its existing audit/owner gate; all production commands wait for a separate exact-target go.
 
 **LIB-5 assumptions and unresolved choices:** this proposal treats private peer sharing as a new unapproved purpose; known lineage identity as weaker than verified physical pairing; recipient handles as weaker than anonymity; and size/quota/retry values as provisional. Recommended rollout is owner-enrolled peers and explicit recipient opt-in, with same-owner aliases only and real sharing held until consent/privacy/credential decisions are approved. Released-data-only tools may remain public anonymous consumers; they are not evidence that private federation exists. Code and data licenses remain unchanged, no new default service/dependency is selected, and no program collects real samples or trains/publishes automatically.
+
+**WP-SEC-4: December minor and patch updates**
+
+Branch: `wp-ops-4-dependency-refresh`. Replaces Dependabot #134 and #135 except the Capacitor packages, which wait
+for their own native review. Scope: the `package.json` files, both lockfiles, the Edge Functions' zod pin, two type
+casts in `pipeline/node_exchange.py`, `.github/dependabot.yml`, the two bindings in `docs/ios-native-scope.json` and
+their note, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) and this entry. No new direct dependency,
+override, age exemption or production action.
+
+Acceptance:
+
+- [ ] No Capacitor or native pin changes; a frozen install passes the release-age check.
+- [ ] The apps and the Edge Functions resolve the same zod; the type casts change no behaviour.
+- [ ] Dependabot proposes Capacitor version and security updates apart from the rest, so one cannot block the other.
+- [ ] Every CI job passes, including both native builds.
+
+**WP-SEC-3: Third dependency security remediation**
+
+Branch: `wp-sec-3-dependency-remediation`. Scope: the three app `package.json` files, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `pyproject.toml`, `uv.lock`, `tests/test_dependency_pins.py`, [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md), the `pnpm-lock.yaml` and `apps/capture-pwa/package.json` bindings in `docs/ios-native-scope.json` with their note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. Moves vite, cross-spawn, tar, terser, semver, parse5, pypdf and filelock to patched releases. Replaces Dependabot #130, #127 and #126. One override is added: Capacitor CLI resolves tar 8. No release-age exemption, no application source change, no production action. Glob, minimatch and pillow advisories without a compatible fix stay open with reasons recorded.
+
+Acceptance:
+
+- [ ] The npm lockfile changes only the listed packages and what they bring; a frozen install passes the supply-chain check with no new exclusion.
+- [ ] A test fails if the apps' vite pins differ or if a patched package falls back below its fixed version.
+- [ ] Lint, type checks, all tests, the build and both size budgets pass; native CI builds both platforms with tar 8 unpacking the Capacitor templates.
+- [ ] The remediation note lists licence, release date and reason for each update, and each advisory left open with why; dependency-alert state is read back after merge.
+
+**WP-APP-2B-CAMERA: Review the iOS camera library 2.0.2 selection**
+
+Branch: `wp-app-2b-camera-2-0-2`. Scope: the `ion-ios-camera` entry in `scripts/app_notification_audit.py`, its review note in [APP_NOTIFICATION_NATIVE_AUDIT.md](APP_NOTIFICATION_NATIVE_AUDIT.md), that script's binding in `docs/ios-native-scope.json` with its note in `docs/IOS_NATIVE_SCOPE.md`, and this entry. No audit rule, application source, permission or production change. Justin approved the review and update on 2026-12-26.
+
+Acceptance:
+
+- [ ] The full 2.0.0 to 2.0.2 source difference is reviewed against what the app calls, and the result is recorded.
+- [ ] Version, revision, manifest, licence, archive and source-tree values are exact; the audit still refuses any other selection.
+- [ ] The iOS job passes, including the audit, the parent build and the comparison.
 
 **WP-SEC-2: Second dependency security remediation**
 
@@ -751,6 +883,7 @@ Historical v4.0 review/merge sequence (#38 and WP-APP-2A have merged; remaining 
 
 ## 8. Changelog
 
+- **v20.0 (2026-12-26):** registers WP-SITE-1M (side-by-side comparison page; SPEC §19). Every production gate is unchanged.
 - **v19.0 proposed (2026-11-23):** registers WP-COLLECT-6 (standard capture procedure, field kit, acquisition record; SPEC §18). Adds unchecked criteria only; every existing acceptance state and production gate remains.
 
 - **v18.0 proposed (2026-11-15):** registers docs/spec-v18 and WP-CARD-3 (both card editions in QA, per-photo colour normalisation). Adds unchecked criteria only; every existing acceptance state and production gate remains.

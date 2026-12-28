@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 
-export type PageId = 'about' | 'card' | 'data' | 'home' | 'methods'
+import { CompareTool } from './CompareTool'
+
+export type PageId = 'about' | 'card' | 'compare' | 'data' | 'home' | 'methods'
 
 const repository = 'https://github.com/global-soil-intelligence/gsip'
 
@@ -15,6 +17,9 @@ export const RELATED_PROJECTS = [
     href: 'https://viridisconservation.com/ecosystem',
   },
 ] as const
+// WP-SITE-1L: an existing, separate open project. Naming it claims no partnership.
+export const OPEN_SOIL_SPECTRAL_LIBRARY =
+  'https://soilspectroscopy.github.io/ossl-manual/'
 export const STEWARDSHIP_LINE = 'GSIP is stewarded by Viridis North LLC.'
 const captureLive = import.meta.env.VITE_CAPTURE_LIVE === 'true'
 const datasetUrl = import.meta.env.VITE_DATASET_URL?.trim()
@@ -31,6 +36,7 @@ export const PAGES: readonly PageId[] = [
   'home',
   'about',
   'card',
+  'compare',
   'data',
   'methods',
 ]
@@ -51,6 +57,12 @@ export const pageMeta: Record<
     eyebrow: 'An optional physical reference',
     title: 'Give every phone camera a reference point.',
   },
+  compare: {
+    description:
+      'Two dry soils, one photo, one phone. See which looks richer in organic carbon, or that it is too close to call.',
+    eyebrow: 'An early version',
+    title: 'Which soil looks richer?',
+  },
   data: {
     description:
       'Explore the soil library tools, planned public releases, licences and privacy boundaries.',
@@ -59,9 +71,9 @@ export const pageMeta: Record<
   },
   home: {
     description:
-      'An open soil spectral reference library in development: smartphone observations linked to instrument spectra and laboratory evidence.',
+      'Open tools in development that link smartphone soil photos to instrument spectra and laboratory evidence from the same physical samples.',
     eyebrow: 'Open science for the ground beneath us',
-    title: 'Build the world’s open soil spectral library.',
+    title: 'Connect phone photos to measured soil.',
   },
   methods: {
     description:
@@ -164,12 +176,14 @@ function Footer({ page }: { page: PageId }) {
       <div className="footer-lead">
         <Brand page={page} />
         <p>
-          Building an open soil spectral library for future models and maps.
+          Linking phone photos to measured soil evidence, for future models and
+          maps.
         </p>
       </div>
       <div className="footer-links">
         <div>
           <p className="footer-label">Explore</p>
+          <a href={pathFrom(page, 'compare/')}>Compare two soils</a>
           <a href={pathFrom(page, 'map/')}>Public map</a>
           <a href={pathFrom(page, 'card/')}>Reference card</a>
           <a href={pathFrom(page, 'data/')}>Open data</a>
@@ -277,14 +291,25 @@ function HomePage() {
             <p className="eyebrow">{pageMeta.home.eyebrow}</p>
             <h1>{pageMeta.home.title}</h1>
             <p className="hero-deck">
-              We’re building a shared reference library that connects smartphone
-              soil observations and sample metadata with instrument spectra and
-              laboratory evidence from the same physical samples. Open AI models
-              and better soil maps are the goal.
+              GSIP is building open tools and records that link smartphone soil
+              photos and sample notes to instrument spectra and laboratory
+              evidence from the same physical samples. Open AI models and better
+              soil maps are the goal.
+            </p>
+            <p className="hero-stage">
+              Measured soil spectra already have an open home in the{' '}
+              <a href={OPEN_SOIL_SPECTRAL_LIBRARY}>
+                Open Soil Spectral Library
+              </a>
+              . GSIP is a separate, independent project working on the
+              phone-photo side. A phone photo is not a spectrum.
             </p>
             <div className="button-row">
               <a className="button button-primary" href={repository}>
                 Build with GSIP
+              </a>
+              <a className="button button-secondary" href="./compare/">
+                Compare two soils
               </a>
               <a
                 className="button button-secondary"
@@ -672,6 +697,57 @@ function CardPage() {
             </article>
           </div>
           <CaptureLink page="card" />
+        </section>
+      </main>
+    </PageShell>
+  )
+}
+
+function ComparePage() {
+  return (
+    <PageShell page="compare">
+      <main id="main-content">
+        <InteriorHero page="compare" />
+        <section className="interior-section compare-section">
+          <CompareTool />
+          <aside className="compare-limits">
+            <h2>What it can and cannot tell you</h2>
+            <p>
+              Among dry soils in the same light, the clearly darker one usually
+              holds more organic carbon. That is the whole method.
+            </p>
+            <ul>
+              <li>
+                We checked it on phone photos of 84 dried soils from Brazil with
+                laboratory carbon values. When it gave an answer it was right 92
+                to 93% of the time, depending on the phone.
+              </li>
+              <li>
+                It often says “too close to call”: it answered for 26 to 44% of
+                pairs. When the two soils were close in carbon, its answers were
+                right only 74 to 79% of the time.
+              </li>
+              <li>
+                Those photos held one prepared soil each. It has not been
+                checked on two soils in one photo, or on soils photographed
+                outdoors.
+              </li>
+              <li>
+                Damp soil and dark minerals can fool it. Compare soils of a
+                similar kind.
+              </li>
+              <li>
+                It gives no amount and is not a laboratory result. Do not use it
+                for payments, credits or tracking change over time.
+              </li>
+            </ul>
+            <a
+              className="text-link"
+              href={`${repository}/blob/main/docs/SIDE_BY_SIDE_BENCHMARK.md`}
+            >
+              Read the full results
+            </a>
+          </aside>
         </section>
       </main>
     </PageShell>
@@ -1102,6 +1178,8 @@ export function App({ page }: { page: PageId }) {
       return <AboutPage />
     case 'card':
       return <CardPage />
+    case 'compare':
+      return <ComparePage />
     case 'data':
       return <DataPage />
     case 'methods':

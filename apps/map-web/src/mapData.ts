@@ -49,6 +49,18 @@ export function priorTilesBase(): string | undefined {
   return import.meta.env.VITE_PRIOR_TILES_BASE?.replace(/\/$/, '') || undefined
 }
 
+/**
+ * ISRIC's key prints the values SoilGrids stores, not GSIP's units: carbon in dg/kg and pH
+ * times ten. The palette's scale converts one to the other, so the note follows from it.
+ */
+export function wmsLegendNote(layer: PriorLayer): string {
+  const factor = Math.round(1 / layer.palette.soilgrids.scale)
+  const unit = layer.id === 'ph' ? 'pH' : layer.unit
+  return factor === 1
+    ? `Values in this key are in ${unit}.`
+    : `Values in this key are ${factor} times the ${unit} value. Divide by ${factor} to read ${unit}.`
+}
+
 /** ISRIC's own legend, for the WMS fallback whose colours GSIP does not control. */
 export function wmsLegendUrl(layer: PriorLayer): string {
   const query = new URLSearchParams({

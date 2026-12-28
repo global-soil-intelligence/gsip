@@ -1,0 +1,166 @@
+{
+  "comment": "Invented colours: [red, green, blue, pixel count]. Read by Python and TypeScript.",
+  "comparison_version": "darker-is-richer-v1",
+  "cases": [
+    {
+      "name": "darker first",
+      "first": [[70, 55, 45, 900]],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -34.38563037
+    },
+    {
+      "name": "darker second",
+      "first": [[170, 135, 100, 900]],
+      "second": [[70, 55, 45, 900]],
+      "both_dry": true,
+      "verdict": "second",
+      "reason": "",
+      "lightness_gap": 34.38563037
+    },
+    {
+      "name": "same soil twice",
+      "first": [[70, 55, 45, 900]],
+      "second": [[70, 55, 45, 900]],
+      "both_dry": true,
+      "verdict": "too_close",
+      "reason": "",
+      "lightness_gap": 0.0
+    },
+    {
+      "name": "not dry",
+      "first": [[70, 55, 45, 900]],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": false,
+      "verdict": "retake",
+      "reason": "not_dry",
+      "lightness_gap": null
+    },
+    {
+      "name": "one pixel short",
+      "first": [[80, 80, 80, 399]],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "retake",
+      "reason": "too_small",
+      "lightness_gap": null
+    },
+    {
+      "name": "just enough pixels",
+      "first": [[80, 80, 80, 400]],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -24.75597939
+    },
+    {
+      "name": "one channel blown over the limit",
+      "first": [
+        [250, 90, 70, 51],
+        [120, 90, 70, 949]
+      ],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "retake",
+      "reason": "too_bright",
+      "lightness_gap": null
+    },
+    {
+      "name": "one channel blown at the limit",
+      "first": [
+        [250, 90, 70, 50],
+        [120, 90, 70, 950]
+      ],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -17.97131422
+    },
+    {
+      "name": "bright but not blown",
+      "first": [[170, 135, 100, 900]],
+      "second": [[249, 240, 230, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -36.44948903
+    },
+    {
+      "name": "too dark",
+      "first": [[170, 135, 100, 900]],
+      "second": [[11, 5, 5, 900]],
+      "both_dry": true,
+      "verdict": "retake",
+      "reason": "too_dark",
+      "lightness_gap": null
+    },
+    {
+      "name": "just light enough",
+      "first": [[170, 135, 100, 900]],
+      "second": [[12, 5, 5, 900]],
+      "both_dry": true,
+      "verdict": "second",
+      "reason": "",
+      "lightness_gap": 56.99899635
+    },
+    {
+      "name": "stones and glints",
+      "first": [
+        [255, 255, 255, 40],
+        [70, 55, 45, 860]
+      ],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -34.38563037
+    },
+    {
+      "name": "even count, median between levels",
+      "first": [
+        [60, 50, 40, 500],
+        [91, 70, 55, 500]
+      ],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -32.17171855
+    },
+    {
+      "name": "channels sorted apart",
+      "first": [
+        [200, 40, 40, 450],
+        [40, 200, 40, 450],
+        [60, 60, 200, 901]
+      ],
+      "second": [[170, 135, 100, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -24.06057049
+    },
+    {
+      "name": "just under the cut-off",
+      "first": [[100, 90, 80, 900]],
+      "second": [[124, 114, 104, 900]],
+      "both_dry": true,
+      "verdict": "too_close",
+      "reason": "",
+      "lightness_gap": -9.75982269
+    },
+    {
+      "name": "just over the cut-off",
+      "first": [[100, 90, 80, 900]],
+      "second": [[125, 115, 105, 900]],
+      "both_dry": true,
+      "verdict": "first",
+      "reason": "",
+      "lightness_gap": -10.15829619
+    }
+  ]
+}
