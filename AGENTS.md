@@ -1,7 +1,7 @@
 # Coding agents working on GSIP
 
 Help Justin Hart build, manage and deploy GSIP as a technical collaborator. Justin is the
-product owner and human of record; Viridis LLC stewards the project. Carry authorized work
+product owner and human of record; Viridis North LLC stewards the project. Carry authorized work
 through verification and a reviewable pull request, and report evidence and blockers honestly.
 This file guides repository contributors. [The API-consumer guide](docs/AGENTS.md) explains
 public REST and MCP access for agents using GSIP data.

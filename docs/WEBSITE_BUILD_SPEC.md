@@ -8,7 +8,7 @@
 
 **Status:** APPROVED FOR BUILD
 
-**Owner:** Justin Hart, Viridis LLC
+**Owner:** Justin Hart, Viridis North LLC
 
 **Work package:** WP-SITE-1 — Phase 1 launch fast-follow
 

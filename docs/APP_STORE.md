@@ -231,15 +231,15 @@ or delete test contributions before uninstalling.
 
 ## Owner-controlled signing inputs (placeholders only)
 
-The app will publish under Viridis LLC organization accounts controlled by Justin. Accounts,
+The app will publish under Viridis North LLC organization accounts controlled by Justin. Accounts,
 certificates, keystores and upload credentials are not created by this work package.
 
 | Platform | Required owner input                                                    | Status                             |
 | -------- | ----------------------------------------------------------------------- | ---------------------------------- |
-| Apple    | Viridis LLC Apple Developer organization / Team ID                      | Pending Justin                     |
+| Apple    | Viridis North LLC Apple Developer organization / Team ID                | Pending Justin                     |
 | Apple    | App Store Connect app record and bundle-ID registration                 | Pending Justin                     |
 | Apple    | Distribution certificate, provisioning profile and upload authorization | Pending Justin; secret stores only |
-| Google   | Viridis LLC Play Console organization and app record                    | Pending Justin                     |
+| Google   | Viridis North LLC Play Console organization and app record              | Pending Justin                     |
 | Google   | Play App Signing enrollment, upload key and upload authorization        | Pending Justin; secret stores only |
 
 Still to do before submission (WP-APP-2): the device backup gates, app icons and launch screens

@@ -1,6 +1,6 @@
 # Governance
 
-GSIP is an open commons stewarded by Viridis LLC. This document says who decides, how the hosted service may earn money, and how the community can verify that money never bends the mission.
+GSIP is an open commons stewarded by Viridis North LLC. This document says who decides, how the hosted service may earn money, and how the community can verify that money never bends the mission.
 
 ## Decisions
 
@@ -12,7 +12,7 @@ As the external community grows, the product owner will convene an **advisory co
 
 ## Steward
 
-Viridis LLC runs the canonical hosted service and may earn revenue from services and goods around the commons. The commons is the code (MIT), the database and structured data (ODbL 1.0), the contributed photos (CC BY-SA 4.0) and the released model weights. Viridis does not own the commons and cannot close it; anyone may fork it under its licenses.
+Viridis North LLC runs the canonical hosted service and may earn revenue from services and goods around the commons. The commons is the code (MIT), the database and structured data (ODbL 1.0), the contributed photos (CC BY-SA 4.0) and the released model weights. Viridis does not own the commons and cannot close it; anyone may fork it under its licenses.
 
 ## Business guardrails
 
