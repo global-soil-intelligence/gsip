@@ -270,7 +270,7 @@
     "physical-device-or-backup-operation"
   ],
   "source_bindings": {
-    "pnpm-lock.yaml": "e57d7458cd521d524f6cccb23a515a8253a63023b42561eea38bd72dc51c9bcd",
+    "pnpm-lock.yaml": "33c6c1c4954593cf8e354039329c5ec9cfe1e2426a6dcefdd3627dc31b2f965a",
     "apps/capture-pwa/capacitor.config.ts": "90c2d96cd148b7b34c4c4bc2b94a6feec74410de4f00c5862ff5da5f1cad4a69",
     "apps/capture-pwa/package.json": "f6fcaf2f94ee8f1ae83733af328d4a413d89e8acd3fdfd62bb43bb7ecaad098e",
     ".github/workflows/app-build.yml": "5d99a740ce556194e0a127a16dfee75f9aeff43b0c0d281e1cba39f0e23659f5",

@@ -169,6 +169,12 @@ their separate approval and evidence gates.
 native package pin, the file, import and API scope, owner policy, prohibited operations and
 `document_grants_implementation:false` are unchanged. This grants no native implementation.
 
+**Security dependency binding maintenance (2026-12-29):** WP-SEC-5 moves tar, used by the Capacitor CLI to unpack its
+templates, from 8.0.2 to 8.1.5 ([DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md)). The snapshot refreshes only the
+`pnpm-lock.yaml` binding to those exact bytes. Every Capacitor and native package pin, the file, import and API scope,
+owner policy, prohibited operations and `document_grants_implementation:false` are unchanged. This grants no native
+implementation.
+
 **Security dependency binding maintenance (2026-12-25):** WP-SEC-3 moves vite, tar, cross-spawn and
 other vulnerable packages to patched releases
 ([DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md)). The snapshot refreshes only the

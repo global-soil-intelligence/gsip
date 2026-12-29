@@ -196,3 +196,20 @@ the MapLibre style spec under five days. They pass pnpm's own release-age check.
 **Two records now describe older versions.** [PRODUCTION_RECONCILIATION.md](PRODUCTION_RECONCILIATION.md) expects
 Supabase CLI 2.118.0 and stops on any other: re-verify its commands with 2.122.1 before the next production step. The
 iOS storage evidence was gathered with supabase-js 2.117.2 and is unchanged history.
+
+# WP-SEC-5 tar 8.1.5
+
+One security update to an existing dependency. No new package, capability, service, override or release-age exemption.
+Registry metadata was read on 2026-12-29.
+
+| Package | Was   | Now   | License       | Released   | Unpacked size   |
+| ------- | ----- | ----- | ------------- | ---------- | --------------- |
+| tar     | 8.0.2 | 8.1.5 | BlueOak-1.0.0 | 2026-12-07 | 3,358,730 bytes |
+
+It closes two high advisories: [GHSA-q6pp-gp3x-fc7h](https://github.com/advisories/GHSA-q6pp-gp3x-fc7h) (reading a small
+entry can expose other process memory) and [GHSA-qxp6-2fh7-hvwj](https://github.com/advisories/GHSA-qxp6-2fh7-hvwj) (a
+damaged gzip stream can crash the process). 8.1.5 is the first release with both fixes.
+
+tar is used only by the Capacitor CLI, to unpack its own bundled templates, so neither was reachable from public input.
+The existing override, still limited to that parent, moves to 8.1.5. It can go when the CLI declares tar 8 itself, as
+described under WP-SEC-3. No other locked package moves.

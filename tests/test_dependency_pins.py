@@ -40,7 +40,7 @@ def test_patched_npm_packages_do_not_fall_back() -> None:
     fixed: dict[str, dict[int | None, tuple[int, int, int]]] = {
         "vite": {None: (8, 3, 7)},
         "cross-spawn": {None: (7, 1, 1)},
-        "tar": {None: (8, 0, 2)},
+        "tar": {None: (8, 1, 5)},
         "parse5": {None: (8, 1, 1)},
         "terser": {None: (5, 51, 3)},
         "semver": {6: (6, 3, 2), 7: (7, 8, 6)},
